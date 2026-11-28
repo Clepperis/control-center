@@ -8,12 +8,13 @@ import {
   ArrowRight,
   FileText,
   ShieldCheck,
-  Circle,
 } from "@phosphor-icons/react";
 import type { Dashboard } from "@/domain/models";
 import { PageHeading } from "./dashboard";
 import { Badge, ConnectionBadge, EmptyState, Modal, SectionTitle } from "./ui";
 import { useDemo } from "./demo-workspace";
+import { TaskBoard } from "./task-board";
+import { demoTasks } from "@/data/demo-tasks";
 
 export function DraftForm({
   kind,
@@ -113,7 +114,6 @@ export function DemoChat() {
 }
 export function Projects({ data }: { data: Dashboard }) {
   const { state } = useDemo();
-  const [filter, setFilter] = useState("all");
   return (
     <>
       <PageHeading
@@ -146,79 +146,7 @@ export function Projects({ data }: { data: Dashboard }) {
           )
         }
       />
-      <div className="list-toolbar" role="group" aria-label="Rodyti užduotis">
-        <div className="filter-pills">
-          {[
-            ["all", "Visos užduotys"],
-            ["review", "Laukia peržiūros"],
-            ["planned", "Planuojama"],
-            ["waiting", "Laukia sprendimo"],
-          ].map(([value, label]) => (
-            <button
-              className="filter-pill"
-              key={value}
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <span className="toolbar-note">
-          {
-            data.tasks.filter((t) => filter === "all" || filter === t.state)
-              .length
-          }{" "}
-          užduotys
-        </span>
-      </div>
-      <div className="task-groups">
-        {(["review", "waiting", "planned"] as const).map((status) => {
-          const items = data.tasks.filter(
-            (t) =>
-              t.state === status && (filter === "all" || filter === status),
-          );
-          const label = {
-            review: "Laukia peržiūros",
-            waiting: "Laukia sprendimo",
-            planned: "Planuojama",
-          }[status];
-          return items.length ? (
-            <section className="task-group" aria-label={label} key={status}>
-              <h3 className="task-group-heading">
-                <Circle
-                  size={13}
-                  className={status === "review" ? "attention-state" : ""}
-                />
-                {label}
-                <span>{items.length}</span>
-              </h3>
-              {items.map((t) => (
-                <div id={t.id} className="issue-row" key={t.id}>
-                  <span className="issue-id">{t.id.toUpperCase()}</span>
-                  <Circle
-                    size={13}
-                    className={
-                      status === "review"
-                        ? "attention-state"
-                        : "work-state-icon"
-                    }
-                  />
-                  <h4 className="issue-title">{t.title}</h4>
-                  <span className="metadata-pill">
-                    <FileText size={12} />
-                    {data.projects.find((p) => p.id === t.projectId)?.name}
-                  </span>
-                  <span className="issue-trailing">Nepradėta</span>
-                </div>
-              ))}
-            </section>
-          ) : null;
-        })}
-        {!data.tasks.some((t) => filter === "all" || t.state === filter) && (
-          <p className="muted py-6">Šiame sąraše užduočių nėra.</p>
-        )}
-      </div>
+      <TaskBoard tasks={demoTasks} live={false} />
       <section className="projects-section" aria-label="Projektai">
         <SectionTitle title="Projektai" />
         <div className="project-list divide-y divide-stone-100">

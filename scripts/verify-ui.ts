@@ -83,16 +83,23 @@ try {
     }),
   ).toBeVisible();
   await page.goto(`${base}/projects`);
+  // The task board opens on what waits for the owner; "Vyksta" shows work in
+  // progress, and a card opens a sheet with the plan and a task chat.
   await page
     .getByRole("group", { name: "Rodyti užduotis" })
-    .getByRole("button", { name: "Laukia peržiūros", exact: true })
+    .getByRole("button", { name: /^Vyksta/ })
     .click();
+  await expect(page.getByText("Savaitės santraukos šablonas")).toBeVisible();
+  await expect(page.getByText("Dokumentų skirstymo planas")).toHaveCount(0);
+  await page.getByText("Savaitės santraukos šablonas").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("tab", { name: "Pokalbis" }).click();
+  await page.getByLabel("Žinutė apie šią užduotį").fill("Sintetinė žinutė");
+  await page.getByRole("button", { name: "Siųsti" }).click();
   await expect(
-    page.getByRole("heading", { name: "Peržiūrėti dokumentų skirstymo planą" }),
+    page.getByText("Sintetinė žinutė", { exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Apibrėžti savaitės santraukos turinį" }),
-  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base);
   await page.getByLabel("Apie šį puslapį").click();

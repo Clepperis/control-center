@@ -2067,3 +2067,417 @@ textarea.input {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Task board: mobile-first cards, filter by what needs you, tap to open. */
+.tb {
+  margin-bottom: 28px;
+}
+.tb-filters {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 14px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tb-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tb-filter[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.tb-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tb-filter-mine .tb-count {
+  background: var(--warning-surface);
+  color: var(--warning);
+}
+.tb-filter-attention .tb-count {
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+.tb-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+.tb-card,
+.tb-pill,
+.ts-next {
+  --tone: var(--muted);
+}
+.tb-card-mine,
+.tb-pill-mine,
+.ts-next-mine {
+  --tone: var(--warning);
+}
+.tb-card-active,
+.tb-pill-active,
+.ts-next-active {
+  --tone: var(--accent-text);
+}
+.tb-card-attention,
+.tb-pill-attention,
+.ts-next-attention {
+  --tone: var(--danger);
+}
+.tb-card-done,
+.tb-pill-done,
+.ts-next-done {
+  --tone: var(--success);
+}
+.tb-card {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--tone);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+  transition: background 0.12s;
+}
+.tb-card:hover {
+  background: var(--surface-raised);
+}
+.tb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tb-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--tone);
+  font-size: 11px;
+  font-weight: 500;
+}
+.tb-time {
+  color: var(--quiet);
+  font-size: 11px;
+}
+.tb-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.tb-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tb-next {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+.tb-track {
+  display: inline-flex;
+  gap: 4px;
+}
+.tb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.tb-dot-done {
+  background: var(--success);
+}
+.tb-dot-current {
+  background: var(--accent-text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 25%, transparent);
+}
+.tb-dot-problem {
+  background: var(--danger);
+}
+.tb-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tb-empty {
+  padding: 28px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Task sheet: bottom sheet on phones, side panel on wide screens. */
+.ts-sheet {
+  position: fixed;
+  z-index: 21;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 92dvh;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  background: #161616;
+  animation: ts-up 0.2s ease-out;
+}
+@media (min-width: 768px) {
+  .ts-sheet {
+    inset: 0 0 0 auto;
+    width: min(500px, 100vw);
+    max-height: none;
+    padding: 18px 22px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    animation-name: ts-in;
+  }
+  .ts-handle {
+    display: none;
+  }
+}
+@keyframes ts-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes ts-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-sheet {
+    animation: none;
+  }
+  .tb-card {
+    transition: none;
+  }
+}
+.ts-handle {
+  align-self: center;
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: #555;
+}
+.ts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ts-title {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ts-meta {
+  margin-top: -8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ts-stages {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.ts-stages::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--line);
+}
+.ts-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--quiet);
+  font-size: 11px;
+  text-align: center;
+}
+.ts-stage svg {
+  border-radius: 50%;
+  background: #161616;
+}
+.ts-stage-done {
+  color: var(--success);
+}
+.ts-stage-current {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.ts-stage-problem {
+  color: var(--danger);
+  font-weight: 600;
+}
+.ts-next {
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+}
+.ts-next h3,
+.ts-panel h3 {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ts-next p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ts-actions .button {
+  min-height: 40px;
+}
+.ts-notice {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ts-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.ts-tabs button {
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ts-tabs button[aria-selected="true"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.ts-panel {
+  display: grid;
+  gap: 18px;
+}
+.ts-detail {
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.ts-criteria {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.ts-criteria li {
+  display: flex;
+  gap: 8px;
+}
+.ts-criteria svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success);
+}
+.ts-log {
+  display: grid;
+  gap: 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Task chat. */
+.tc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 300px;
+}
+.tc-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+.tc-empty {
+  padding: 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tc-bubble {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tc-user {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+}
+.tc-assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: var(--surface-raised);
+}
+.tc-composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  background: #161616;
+}
+.tc-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 140px;
+  resize: vertical;
+}
+.tc-send {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
