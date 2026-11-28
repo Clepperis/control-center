@@ -27,6 +27,8 @@ Telegram (polling) ──┘        │  MCP over loopback, bearer token
 | Tool                     | Effect                                                      |
 | ------------------------ | ----------------------------------------------------------- |
 | `knowledge_search`       | Read owner knowledge                                        |
+| `list_documents`         | List owner documents (after #26)                            |
+| `get_document`           | One whole document, sent to the owner as a file (after #26) |
 | `usage_stats`            | Read model usage and cost                                   |
 | `list_automations`       | Read approved automations                                   |
 | `request_automation_run` | Create a run **request**; the owner still approves it       |
@@ -34,6 +36,11 @@ Telegram (polling) ──┘        │  MCP over loopback, bearer token
 | `propose_lesson`         | Propose a lesson; it stays pending until the owner approves |
 
 Nothing in the Tool Hub executes n8n, Paperclip or code directly.
+
+To send a document, Hermes saves the second `get_document` block unchanged
+under the returned `filename` in one dedicated outbox folder and replies with
+`MEDIA:<path>`. Telegram bots can send files up to 50 MB. Package E checks
+that Hermes can write only to that folder.
 
 ## Owner steps (accounts and secrets)
 
