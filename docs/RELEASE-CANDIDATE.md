@@ -33,10 +33,11 @@ before approving it.
 [ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44918111480/job/141087296548) ·
 [Artifact download](https://github.com/Clepperis/control-center/actions/runs/44918111480/artifacts/15277810901)
 
-PR #21 requires a boolean `review.liveModelEnabled`. With `true`, the validator
-requires `LIVE_MODEL_ENABLED=true` in both reviewed env files, including both
-files for any previous release named in the review. The same exact-match rule
-requires `false` if the reviewed decision is false. Delegation, n8n execution
+`review.liveModelEnabled` is a per-role object, `{ "web": boolean, "worker":
+boolean }`. The validator requires each role's reviewed env file to contain
+exactly `LIVE_MODEL_ENABLED=true` or `false` as recorded for that role,
+including the files for any previous release named in the review. The owner's
+decision is web `true` and worker `false`, which matches the running release. Delegation, n8n execution
 and the coding executor still require the literal string `false`. Preserve the
 existing Nexos key, model, token and timeout bounds in the web configuration.
 Leave `TOOL_HUB_TOKEN` unset and keep auth credentials out of the worker.
@@ -229,7 +230,7 @@ D's rollback gate before taking the application offline.
      "port": 3210,
      "dataRoot": "/var/lib/control-center",
      "executionEnabled": false,
-     "liveModelEnabled": true,
+     "liveModelEnabled": { "web": true, "worker": false },
      "migrationsAppliedSeparately": true,
      "schema": [
        {
@@ -297,9 +298,10 @@ D's rollback gate before taking the application offline.
    `/var/lib/control-center/prechange-backup-receipt.json` respectively.
    Review the intended effects with the owner. Nexos chat remains available with
    its current bounds and can spend on owner-initiated requests.
-   `LIVE_MODEL_ENABLED` is exactly `true`, and `LIVE_DELEGATION_ENABLED`,
-   `N8N_EXECUTION_ENABLED` and `IMPROVEMENT_EXECUTOR_ENABLED` are exactly
-   `false` in each reviewed web/worker config. Leave `TOOL_HUB_TOKEN` absent.
+   `LIVE_MODEL_ENABLED` is exactly `true` in web and exactly `false` in worker,
+   and `LIVE_DELEGATION_ENABLED`, `N8N_EXECUTION_ENABLED` and
+   `IMPROVEMENT_EXECUTOR_ENABLED` are exactly `false` in each reviewed
+   web/worker config. Leave `TOOL_HUB_TOKEN` absent.
    The activation check does not attest Tool Hub configuration, so inspect it
    privately in both releases. Verify owner identity/storage continuity and
    that the plan uses the existing network/TLS setup. A paid Nexos smoke test

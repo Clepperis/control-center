@@ -95,7 +95,7 @@ prove actual cloud/firewall rules, OS account permissions or owner approval.
   "port": 3210,
   "dataRoot": "/var/lib/control-center",
   "executionEnabled": false,
-  "liveModelEnabled": true,
+  "liveModelEnabled": { "web": true, "worker": false },
   "migrationsAppliedSeparately": true,
   "schema": [
     {
@@ -110,10 +110,12 @@ prove actual cloud/firewall rules, OS account permissions or owner approval.
 }
 ```
 
-`liveModelEnabled` is the owner's explicit decision about Nexos chat. When
-`true`, both `web.env` and `worker.env` (and the previous release's files, for
-rollback) must contain `LIVE_MODEL_ENABLED=true`; when `false`, they must contain
-`false`. `LIVE_DELEGATION_ENABLED`, `N8N_EXECUTION_ENABLED` and
+`liveModelEnabled` records the owner's explicit decision about Nexos model calls
+separately for each process. Each role's `web.env` or `worker.env` (and the
+previous release's files of that role, for rollback) must contain exactly
+`LIVE_MODEL_ENABLED=true` when that role's value is `true`, and exactly `false`
+otherwise. Web serves owner chat; a worker set to `true` would also call the
+model for owner-requested improvement discussions and would need a Nexos key. `LIVE_DELEGATION_ENABLED`, `N8N_EXECUTION_ENABLED` and
 `IMPROVEMENT_EXECUTOR_ENABLED` must always be `false`; `executionEnabled` stays
 `false` and refers to those three.
 
