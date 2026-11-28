@@ -1,10 +1,27 @@
 import { describe, it, expect } from "vitest";
 import { exampleFlows } from "../src/data/automation-examples";
-import { layoutCanvas, NODE, WIDE } from "../src/components/flow-layout";
+import {
+  layoutCanvas,
+  HELPER,
+  NODE,
+  WIDE,
+} from "../src/components/flow-layout";
 
 const userFlow = exampleFlows.find((f) => f.id === "example-new-user")!.flow;
 
 describe("layoutCanvas", () => {
+  it("keeps a wide row of AI helpers clear of the next column", () => {
+    const research = exampleFlows.find(
+      (f) => f.id === "example-research-agent",
+    )!.flow;
+    const layout = layoutCanvas(research);
+    const helpers = layout.nodes.filter((n) => n.type === "helper");
+    const rightmost = Math.max(...helpers.map((h) => h.position.x + HELPER));
+    const vercel = layout.nodes.find((n) => n.id === "Vercel HTTP Request")!;
+    expect(helpers).toHaveLength(6);
+    expect(vercel.position.x).toBeGreaterThan(rightmost);
+  });
+
   const { nodes, edges } = layoutCanvas(userFlow);
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
 

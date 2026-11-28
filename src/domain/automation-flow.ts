@@ -12,10 +12,14 @@ export interface FlowHelper {
   /** Plain role, e.g. "Modelis", "Atmintis", "Įrankis". */
   role: string;
   label: string;
+  /** n8n node type id, e.g. "gmail"; picks a logo. Identifier only. */
+  service: string;
 }
 export interface FlowStep {
   name: string;
   label: string;
+  /** n8n node type id, e.g. "gmail"; picks a logo. Identifier only. */
+  service: string;
   kind: StepKind;
   /** Sends, creates, changes or deletes something outside n8n. */
   writes: boolean;
@@ -151,6 +155,12 @@ const ROLES: Record<string, string> = {
   ai_embedding: "Įterptiniai",
 };
 const IDENT = /^[A-Za-z]{1,40}$/;
+
+/** The last part of an n8n type ("n8n-nodes-base.gmail" → "gmail"). */
+export function serviceId(type: string): string {
+  const id = String(type).split(".").pop() ?? "";
+  return IDENT.test(id) ? id : "unknown";
+}
 
 function humanize(id: string) {
   const words = id.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[\s_-]+/);
@@ -317,6 +327,7 @@ export function buildFlow(
     const col = depth.get(name)!;
     (columns[col] ??= []).push({
       name: n.name,
+      service: serviceId(n.type),
       label: d.label,
       kind: d.kind,
       writes: d.writes,
@@ -328,6 +339,7 @@ export function buildFlow(
           const helper = byName.get(h.from)!;
           return {
             name: helper.name,
+            service: serviceId(helper.type),
             role: ROLES[h.kind] ?? "Pagalbininkas",
             label: describeNode(helper.type, helper.parameters).label,
           };

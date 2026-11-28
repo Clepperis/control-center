@@ -117,6 +117,7 @@ beforeEach(async () => {
             {
               name: `start-${id}`,
               label: "Paleidus rankiniu būdu",
+              service: "manualTrigger",
               kind: "trigger" as const,
               writes: false,
               disabled: false,

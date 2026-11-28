@@ -2437,3 +2437,126 @@ textarea.input {
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* Closer to the n8n canvas: neutral grey canvas, lighter node bodies,
+   light borders, white names with grey subtitles. */
+.cv-wrap {
+  height: 520px;
+  --xy-background-color: #2a2a2a;
+  --xy-background-pattern-color: #4a4a4a;
+  --xy-edge-stroke: #c4c4c4;
+}
+.cv-node {
+  border: 2px solid #c4c4c4;
+  border-radius: 8px;
+  background: #3a3a3a;
+}
+.cv-trigger {
+  border-radius: 48px 8px 8px 48px;
+}
+.cv-wide {
+  width: 320px;
+  gap: 18px;
+  padding: 0 26px;
+}
+.cv-wide-text strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.cv-wide-text span {
+  font-size: 13px;
+}
+.cv-helper {
+  width: 84px;
+  height: 84px;
+  border: 2px solid #c4c4c4;
+  background: #2d2e3a;
+}
+.cv-bolt {
+  top: 40px;
+  left: -32px;
+  color: #ff6d5a;
+}
+.cv-caption {
+  width: 200px;
+  margin-top: 10px;
+}
+.cv-caption strong {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.cv-caption span {
+  font-size: 12px;
+}
+.react-flow__handle.cv-out {
+  width: 16px;
+  height: 16px;
+  background: #c4c4c4;
+  right: -9px;
+}
+.react-flow__handle.cv-in {
+  width: 9px;
+  height: 22px;
+  background: #c4c4c4;
+  left: -6px;
+}
+.react-flow__handle.cv-ai-port {
+  width: 13px;
+  height: 13px;
+  background: #b0b0b0;
+}
+.cv-port-label {
+  bottom: -30px;
+  font-size: 12px;
+}
+.cv-role-label {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cv-open {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.cv-open-line {
+  width: 64px;
+  height: 2px;
+  margin-left: 8px;
+  background: #c4c4c4;
+}
+.cv-open-plus {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #c4c4c4;
+  border-radius: 4px;
+  color: #e0e0e0;
+}
+.cv-edge-helper .react-flow__edge-path {
+  stroke: #a8a8a8;
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+.cv-wrap .react-flow__controls {
+  gap: 10px;
+  box-shadow: none;
+}
+.cv-wrap .react-flow__controls-button {
+  width: 38px;
+  height: 38px;
+  border: 2px solid #c4c4c4;
+  border-radius: 6px;
+  background: #2a2a2a;
+}
+.cv-wrap .react-flow__controls-button svg {
+  max-width: 16px;
+  max-height: 16px;
+  fill: #e0e0e0;
+}

@@ -15,71 +15,101 @@ import {
 import {
   Brain,
   ChatsCircle,
+  ChatTeardropText,
   Clock,
   Code,
   Database,
   EnvelopeSimple,
-  FolderSimple,
   GitFork,
   Globe,
   HandPointing,
-  Kanban,
   Lightning,
   Note,
   PencilSimple,
+  Plus,
   Robot,
-  Table,
+  SignOut,
   Wrench,
-  ChatTeardropText,
-  CalendarBlank,
   Gear,
   type Icon,
 } from "@phosphor-icons/react";
 import type { FlowGraph, FlowHelper, FlowStep } from "@/domain/automation-flow";
-import { layoutCanvas } from "./flow-layout";
+import { byRole, layoutCanvas } from "./flow-layout";
+import { BrandIcon, brandFor } from "./brand-icon";
 
-/** Generic icons by plain label; no third-party logos are copied. */
-const BY_PREFIX: [string, Icon][] = [
-  ["Pagal grafiką", Clock],
-  ["Užpildžius formą", Note],
-  ["Gavus žinutę", ChatsCircle],
-  ["Gavus užklausą", Globe],
-  ["Paleidus rankiniu", HandPointing],
-  ["Gavus laišką", EnvelopeSimple],
-  ["Gmail", EnvelopeSimple],
-  ["El. laiškas", EnvelopeSimple],
-  ["Outlook", EnvelopeSimple],
-  ["Google Sheets", Table],
-  ["Airtable", Table],
-  ["Google Drive", FolderSimple],
-  ["Google Calendar", CalendarBlank],
-  ["Slack", ChatTeardropText],
-  ["Telegram", ChatTeardropText],
-  ["Jira", Kanban],
-  ["HTTP užklausa", Globe],
-  ["Paruošia duomenis", PencilSimple],
-  ["Vykdo kodą", Code],
-  ["Postgres", Database],
-];
-function iconFor(step: FlowStep): Icon {
-  const match = BY_PREFIX.find(([p]) => step.label.startsWith(p));
-  if (match) return match[1];
-  if (step.kind === "trigger") return Lightning;
-  if (step.kind === "decision") return GitFork;
-  if (step.kind === "ai") return Robot;
-  if (step.kind === "data") return Gear;
-  return Globe;
-}
-const HELPER_ICON: Record<string, Icon> = {
+/** Generic icons where no brand mark exists, keyed by n8n type id. */
+const GENERIC: Record<string, Icon> = {
+  scheduleTrigger: Clock,
+  cron: Clock,
+  formTrigger: Note,
+  chatTrigger: ChatsCircle,
+  webhook: Globe,
+  manualTrigger: HandPointing,
+  executeWorkflowTrigger: SignOut,
+  httpRequest: Globe,
+  set: PencilSimple,
+  code: Code,
+  if: GitFork,
+  switch: GitFork,
+  filter: GitFork,
+  agent: Robot,
+  slack: ChatTeardropText,
+  emailSend: EnvelopeSimple,
+  microsoftOutlook: EnvelopeSimple,
+  memoryBufferWindow: Database,
+  toolThink: Brain,
+};
+const ROLE_ICON: Record<string, Icon> = {
   Modelis: Brain,
   Atmintis: Database,
   Įrankis: Wrench,
 };
 
-type StepNodeType = Node<{ step: FlowStep; wide: boolean }, "step">;
+function NodeIcon({
+  service,
+  fallback,
+  size,
+}: {
+  service: string;
+  fallback: Icon;
+  size: number;
+}) {
+  const brand = brandFor(service);
+  if (brand) return <BrandIcon icon={brand} size={size} />;
+  const base = service.replace(/(Trigger|Tool)$/, "");
+  return createElement(GENERIC[service] ?? GENERIC[base] ?? fallback, {
+    size,
+    weight: "fill",
+    "aria-hidden": true,
+  });
+}
+const KIND_FALLBACK: Record<FlowStep["kind"], Icon> = {
+  trigger: Lightning,
+  ai: Robot,
+  decision: GitFork,
+  action: Globe,
+  data: Gear,
+};
+
+type StepNodeType = Node<
+  { step: FlowStep; wide: boolean; open: boolean },
+  "step"
+>;
 type HelperNodeType = Node<{ helper: FlowHelper }, "helper">;
 
-function StepNode({ data: { step, wide } }: NodeProps<StepNodeType>) {
+/** n8n draws a short line and a "+" on an output that leads nowhere. */
+function OpenOutput() {
+  return (
+    <span className="cv-open" aria-hidden="true">
+      <span className="cv-open-line" />
+      <span className="cv-open-plus">
+        <Plus size={11} weight="bold" />
+      </span>
+    </span>
+  );
+}
+
+function StepNode({ data: { step, wide, open } }: NodeProps<StepNodeType>) {
   const classes = [
     "cv-node",
     `cv-${step.kind}`,
@@ -87,31 +117,33 @@ function StepNode({ data: { step, wide } }: NodeProps<StepNodeType>) {
     step.writes && !step.disabled ? "cv-writes" : "",
     step.disabled ? "cv-disabled" : "",
   ].join(" ");
+  const roles = [...new Set(byRole(step.helpers).map((h) => h.role))];
+  const name = `${step.name}${step.disabled ? " (išjungta)" : ""}`;
   return (
     <div className="cv-step">
       {step.kind === "trigger" ? (
-        <Lightning className="cv-bolt" size={16} weight="fill" aria-hidden />
+        <Lightning className="cv-bolt" size={18} weight="fill" aria-hidden />
       ) : null}
       <div className={classes}>
         {step.kind !== "trigger" ? (
           <Handle type="target" position={Position.Left} className="cv-in" />
         ) : null}
-        {createElement(iconFor(step), {
-          size: wide ? 30 : 36,
-          weight: "duotone",
-          "aria-hidden": true,
-        })}
+        <NodeIcon
+          service={step.service}
+          fallback={KIND_FALLBACK[step.kind]}
+          size={wide ? 34 : 44}
+        />
         {wide ? (
           <div className="cv-wide-text">
-            <strong>{step.label}</strong>
-            <span>{step.name}</span>
+            <strong>{name}</strong>
+            <span>{step.label}</span>
           </div>
         ) : null}
         <Handle type="source" position={Position.Right} className="cv-out" />
-        {/* One labelled port per helper role, like n8n's Chat Model /
-            Memory / Tool ports under the agent. */}
-        {[...new Set(step.helpers.map((h) => h.role))].map((role, i, all) => {
-          const left = `${((i + 1) / (all.length + 1)) * 100}%`;
+        {open ? <OpenOutput /> : null}
+        {/* One port per helper role, like n8n's Chat Model / Memory / Tool. */}
+        {roles.map((role, i) => {
+          const left = `${((i + 1) / (roles.length + 1)) * 100}%`;
           return (
             <span key={role}>
               <Handle
@@ -133,11 +165,8 @@ function StepNode({ data: { step, wide } }: NodeProps<StepNodeType>) {
       </div>
       {!wide ? (
         <div className="cv-caption">
-          <strong>{step.label}</strong>
-          <span>
-            {step.name}
-            {step.disabled ? " (išjungta)" : ""}
-          </span>
+          <strong>{name}</strong>
+          <span>{step.label}</span>
         </div>
       ) : null}
     </div>
@@ -147,6 +176,7 @@ function StepNode({ data: { step, wide } }: NodeProps<StepNodeType>) {
 function HelperNode({ data: { helper } }: NodeProps<HelperNodeType>) {
   return (
     <div className="cv-step">
+      <span className="cv-role-label">{helper.role}</span>
       <div className="cv-helper">
         <Handle
           id="top"
@@ -154,15 +184,15 @@ function HelperNode({ data: { helper } }: NodeProps<HelperNodeType>) {
           position={Position.Top}
           className="cv-ai-port"
         />
-        {createElement(HELPER_ICON[helper.role] ?? Wrench, {
-          size: 28,
-          weight: "duotone",
-          "aria-hidden": true,
-        })}
+        <NodeIcon
+          service={helper.service}
+          fallback={ROLE_ICON[helper.role] ?? Wrench}
+          size={34}
+        />
       </div>
       <div className="cv-caption">
-        <strong>{helper.label}</strong>
-        <span>{helper.name}</span>
+        <strong>{helper.name}</strong>
+        <span>{helper.label}</span>
       </div>
     </div>
   );
@@ -207,7 +237,7 @@ export function FlowCanvas({
         nodeTypes={nodeTypes}
         colorMode="dark"
         fitView
-        fitViewOptions={{ padding: 0.15 }}
+        fitViewOptions={{ padding: 0.12 }}
         minZoom={0.2}
         maxZoom={1.5}
         nodesConnectable={false}
@@ -215,8 +245,12 @@ export function FlowCanvas({
         zoomOnScroll={false}
         preventScrolling={false}
       >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} />
-        <Controls showInteractive={false} position="bottom-left" />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.6} />
+        <Controls
+          showInteractive={false}
+          position="bottom-left"
+          orientation="horizontal"
+        />
       </ReactFlow>
     </div>
   );

@@ -58,6 +58,59 @@ export const exampleFlows: {
     ),
   },
   {
+    id: "example-research-agent",
+    name: "Tyrimų agentas",
+    purpose:
+      "Paleidžiamas iš kitos eigos arba pokalbio žinute. AI agentas ieško internete, skaito puslapius ir atsako.",
+    flow: buildFlow(
+      [
+        {
+          name: "When Executed by Another Workflow",
+          type: "n8n-nodes-base.executeWorkflowTrigger",
+        },
+        {
+          name: "When chat message received",
+          type: "@n8n/n8n-nodes-langchain.chatTrigger",
+        },
+        { name: "Edit Fields", type: "n8n-nodes-base.set" },
+        { name: "AI Agent", type: "@n8n/n8n-nodes-langchain.agent" },
+        {
+          name: "Simple Memory",
+          type: "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        },
+        {
+          name: "Google Search PSE",
+          type: "n8n-nodes-base.httpRequestTool",
+        },
+        { name: "Scrape Tool", type: "n8n-nodes-base.httpRequestTool" },
+        {
+          name: "Google Gemini Chat Model",
+          type: "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        },
+        { name: "Think", type: "@n8n/n8n-nodes-langchain.toolThink" },
+        { name: "Brave Search", type: "n8n-nodes-base.httpRequestTool" },
+        {
+          name: "Vercel HTTP Request",
+          type: "n8n-nodes-base.httpRequest",
+          disabled: true,
+        },
+      ],
+      {
+        "When Executed by Another Workflow": { main: [[main("Edit Fields")]] },
+        "When chat message received": { main: [[main("Edit Fields")]] },
+        "Edit Fields": { main: [[main("AI Agent")]] },
+        "Simple Memory": { ai_memory: [[ai("AI Agent", "ai_memory")]] },
+        "Google Search PSE": { ai_tool: [[ai("AI Agent", "ai_tool")]] },
+        "Scrape Tool": { ai_tool: [[ai("AI Agent", "ai_tool")]] },
+        "Google Gemini Chat Model": {
+          ai_languageModel: [[ai("AI Agent", "ai_languageModel")]],
+        },
+        Think: { ai_tool: [[ai("AI Agent", "ai_tool")]] },
+        "Brave Search": { ai_tool: [[ai("AI Agent", "ai_tool")]] },
+      },
+    ),
+  },
+  {
     id: "example-new-user",
     name: "Naujas naudotojas",
     purpose:

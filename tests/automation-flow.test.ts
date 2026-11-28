@@ -68,9 +68,24 @@ describe("buildFlow", () => {
     const agent = flow.columns[1][0];
     expect(agent.kind).toBe("ai");
     expect(agent.helpers).toEqual([
-      { name: "Claude", role: "Modelis", label: "Anthropic (Claude)" },
-      { name: "Memory", role: "Atmintis", label: "Postgres atmintis" },
-      { name: "Jira", role: "Įrankis", label: "Jira: sukuria" },
+      {
+        name: "Claude",
+        role: "Modelis",
+        label: "Anthropic (Claude)",
+        service: "lmChatAnthropic",
+      },
+      {
+        name: "Memory",
+        role: "Atmintis",
+        label: "Postgres atmintis",
+        service: "memoryPostgresChat",
+      },
+      {
+        name: "Jira",
+        role: "Įrankis",
+        label: "Jira: sukuria",
+        service: "jiraTool",
+      },
     ]);
     expect(flow.truncated).toBe(false);
   });
