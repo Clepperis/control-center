@@ -1,3 +1,13 @@
+"use client";
+import { useState, useSyncExternalStore } from "react";
+import { FlowCanvas } from "./flow-canvas";
+
+const NARROW = "(max-width: 767px)";
+function subscribeNarrow(onChange: () => void) {
+  const query = matchMedia(NARROW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 import {
   ArrowRight,
   Brain,
@@ -64,10 +74,38 @@ export function FlowDiagram({
   flow: FlowGraph;
   title: string;
 }) {
+  // Phones start with the readable list; the owner can switch either way.
+  const [picked, setView] = useState<"canvas" | "list" | null>(null);
+  const narrow = useSyncExternalStore(
+    subscribeNarrow,
+    () => matchMedia(NARROW).matches,
+    () => false,
+  );
+  const view = picked ?? (narrow ? "list" : "canvas");
   return (
     <figure className="flow" aria-label={`Schema: ${title}`}>
-      <figcaption className="flow-summary">{flowSummary(flow)}</figcaption>
-      <div className="flow-scroll">
+      <div className="flow-toolbar">
+        <figcaption className="flow-summary">{flowSummary(flow)}</figcaption>
+        <div className="flow-toggle" role="group" aria-label="Rodymo būdas">
+          {(
+            [
+              ["canvas", "Schema"],
+              ["list", "Sąrašas"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {view === "canvas" ? <FlowCanvas flow={flow} title={title} /> : null}
+      <div className="flow-scroll" hidden={view !== "list"}>
         <ol className="flow-columns">
           {flow.columns.map((column, i) => (
             <li className="flow-column-wrap" key={i}>

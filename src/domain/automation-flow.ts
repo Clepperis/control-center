@@ -26,8 +26,16 @@ export interface FlowStep {
   after?: string | null;
   helpers: FlowHelper[];
 }
+export interface FlowEdge {
+  from: string;
+  to: string;
+  /** Branch of a decision, e.g. "Jei taip"; null for a plain connection. */
+  label: string | null;
+}
 export interface FlowGraph {
   columns: FlowStep[][];
+  /** Connections between shown steps, in n8n's own order. */
+  edges: FlowEdge[];
   truncated: boolean;
 }
 export interface FlowNodeInput {
@@ -334,6 +342,11 @@ export function buildFlow(
   });
   return {
     columns: columns.filter(Boolean),
+    edges: edges.map((e) => ({
+      from: e.from,
+      to: e.to,
+      label: branchLabel(byName.get(e.from)!.type, e.output),
+    })),
     truncated: stepsAll.length > steps.length,
   };
 }

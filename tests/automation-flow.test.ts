@@ -75,6 +75,15 @@ describe("buildFlow", () => {
     expect(flow.truncated).toBe(false);
   });
 
+  it("keeps every connection between shown steps, with branch labels", () => {
+    expect(buildFlow(nodes, connections).edges).toEqual([
+      { from: "On form", to: "AI Agent", label: null },
+      { from: "AI Agent", to: "Is manager?", label: null },
+      { from: "Is manager?", to: "Add to channel", label: "Jei taip" },
+      { from: "Is manager?", to: "Update profile", label: "Jei ne" },
+    ]);
+  });
+
   it("labels IF branches in plain language and marks outward actions", () => {
     const [yes, no] = buildFlow(nodes, connections).columns[3];
     expect(yes.branch).toBe("Jei taip");

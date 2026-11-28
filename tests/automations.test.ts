@@ -125,6 +125,7 @@ beforeEach(async () => {
             },
           ],
         ],
+        edges: [],
         truncated: false,
       };
     },
