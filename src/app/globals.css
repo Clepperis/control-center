@@ -2067,3 +2067,175 @@ textarea.input {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Automation flow diagrams: a plain left-to-right picture of an n8n workflow. */
+.flow-card {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.flow-card h2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.flow {
+  margin-top: 12px;
+}
+.flow-summary {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.flow-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.flow-columns {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: max-content;
+}
+.flow-column-wrap {
+  display: flex;
+  align-items: center;
+}
+.flow-arrow {
+  margin: 0 8px;
+  color: var(--quiet);
+  flex: none;
+}
+.flow-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.flow-step {
+  --flow-tone: var(--muted);
+  width: 190px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--flow-tone);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+.flow-trigger {
+  --flow-tone: var(--success);
+}
+.flow-ai {
+  --flow-tone: var(--accent-text);
+}
+.flow-decision {
+  --flow-tone: var(--warning);
+}
+.flow-action {
+  --flow-tone: var(--ink);
+}
+.flow-data {
+  --flow-tone: var(--quiet);
+}
+.flow-step.flow-writes {
+  background: var(--danger-surface);
+}
+.flow-disabled {
+  opacity: 0.55;
+}
+.flow-step-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.flow-icon {
+  display: inline-flex;
+  color: var(--flow-tone);
+}
+.flow-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-name {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.flow-branch {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--warning-surface);
+  color: var(--warning);
+  font-size: 10px;
+}
+.flow-helpers {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+}
+.flow-helpers li + li {
+  margin-top: 2px;
+}
+.flow-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--danger-surface);
+  color: var(--danger);
+  font-size: 10px;
+}
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.flow-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.flow-legend .flow-badge {
+  margin-top: 0;
+}
+.flow {
+  container-type: inline-size;
+}
+/* Narrow screens (phone, split view): read top to bottom instead. */
+@container (max-width: 900px) {
+  .flow-scroll {
+    overflow-x: visible;
+  }
+  .flow-columns,
+  .flow-column-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+  .flow-arrow {
+    align-self: center;
+    margin: 6px 0;
+    transform: rotate(90deg);
+  }
+  .flow-column {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    flex: 1 1 200px;
+    width: auto;
+  }
+}
+.flow-after {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--quiet);
+  font-size: 10px;
+}
