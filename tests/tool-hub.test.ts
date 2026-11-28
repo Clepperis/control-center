@@ -16,6 +16,7 @@ import type { Database } from "../src/server/db/types";
 import { openTestDatabase } from "./pglite";
 
 const TOKEN = "t".repeat(40);
+const DOC_ID = "0b7f2c1e-3d4a-4b5c-8d9e-0f1a2b3c4d5e";
 
 describe("Tool Hub access", () => {
   it("is disabled without a strong token", () => {
@@ -52,6 +53,7 @@ function fakeDeps(calls: ToolCallRecord[], proposed: unknown[]): ToolHubDeps {
     async searchKnowledge(query) {
       return [
         {
+          documentId: DOC_ID,
           citation: "S1",
           title: "Renginiai",
           heading: "Reconnect Alumni",
@@ -80,6 +82,26 @@ function fakeDeps(calls: ToolCallRecord[], proposed: unknown[]): ToolHubDeps {
     },
     async approvedLessons() {
       return ["Rašyk trumpai."];
+    },
+    async listDocuments() {
+      return [
+        {
+          id: DOC_ID,
+          title: "Renginiai",
+          kind: "document",
+          updatedAt: "2026-11-20T10:00:00.000Z",
+        },
+      ];
+    },
+    async getDocument(id) {
+      return id === DOC_ID
+        ? {
+            id,
+            title: "Renginiai: Reconnect Alumni",
+            contentType: "text/markdown",
+            body: "# Reconnect Alumni\n\nVilnius, 19 Nov.\n",
+          }
+        : null;
     },
     audit: {
       async record(entry) {
@@ -142,13 +164,15 @@ describe("Tool Hub MCP server", () => {
     await response.text();
   });
 
-  it("lists the six tools with honest read-only annotations", async () => {
+  it("lists the eight tools with honest read-only annotations", async () => {
     const client = await connect(fakeDeps([], []));
     const { tools } = await client.listTools();
     const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
     expect(Object.keys(byName).sort()).toEqual([
+      "get_document",
       "knowledge_search",
       "list_automations",
+      "list_documents",
       "list_lessons",
       "propose_lesson",
       "request_automation_run",
@@ -158,7 +182,76 @@ describe("Tool Hub MCP server", () => {
     expect(byName.usage_stats.annotations?.readOnlyHint).toBe(true);
     expect(byName.list_automations.annotations?.readOnlyHint).toBe(true);
     expect(byName.request_automation_run.annotations?.readOnlyHint).toBe(false);
+    expect(byName.list_documents.annotations?.readOnlyHint).toBe(true);
+    expect(byName.get_document.annotations?.readOnlyHint).toBe(true);
     await client.close();
+  });
+
+  it("returns a whole document as a file: metadata plus the untouched body", async () => {
+    const calls: ToolCallRecord[] = [];
+    const client = await connect(fakeDeps(calls, []));
+    try {
+      const listed = await client.callTool({
+        name: "list_documents",
+        arguments: {},
+      });
+      expect(JSON.parse(text(listed))).toEqual([
+        expect.objectContaining({ id: DOC_ID, title: "Renginiai" }),
+      ]);
+      const result = await client.callTool({
+        name: "get_document",
+        arguments: { id: DOC_ID },
+      });
+      const content = result.content as { type: string; text: string }[];
+      expect(result.isError).toBeFalsy();
+      expect(JSON.parse(content[0].text)).toEqual({
+        id: DOC_ID,
+        title: "Renginiai: Reconnect Alumni",
+        filename: "Renginiai-Reconnect-Alumni.md",
+        mimeType: "text/markdown",
+        bytes: 37,
+      });
+      // Raw text, not JSON-escaped, so the agent can save it byte-for-byte.
+      expect(content[1].text).toBe("# Reconnect Alumni\n\nVilnius, 19 Nov.\n");
+      expect(calls.map((c) => [c.tool, c.outcome])).toEqual([
+        ["list_documents", "ok"],
+        ["get_document", "ok"],
+      ]);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("reports a missing or oversized document as an error instead of a partial file", async () => {
+    const deps = fakeDeps([], []);
+    const client = await connect(deps);
+    try {
+      const missing = await client.callTool({
+        name: "get_document",
+        arguments: { id: "11111111-2222-4333-8444-555555555555" },
+      });
+      expect(missing.isError).toBe(true);
+      expect(text(missing)).toContain("not_found");
+      deps.getDocument = async (id) => ({
+        id,
+        title: "Didelis",
+        contentType: "text/plain",
+        body: "x".repeat(200_001),
+      });
+      const large = await client.callTool({
+        name: "get_document",
+        arguments: { id: DOC_ID },
+      });
+      expect(large.isError).toBe(true);
+      expect(text(large)).toContain("document_too_large");
+      const invalid = await client.callTool({
+        name: "get_document",
+        arguments: { id: "../../etc/passwd" },
+      });
+      expect(invalid.isError).toBe(true);
+    } finally {
+      await client.close();
+    }
   });
 
   it("searches knowledge and records the call", async () => {
@@ -170,6 +263,7 @@ describe("Tool Hub MCP server", () => {
     });
     expect(result.isError).toBeFalsy();
     expect(text(result)).toContain("Reconnect Alumni");
+    expect(JSON.parse(text(result))[0].documentId).toBe(DOC_ID);
     expect(calls).toEqual([
       expect.objectContaining({ tool: "knowledge_search", outcome: "ok" }),
     ]);
