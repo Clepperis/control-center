@@ -66,13 +66,7 @@ export function readableHex(hex: string): string {
   return luminance < 0.25 ? "#e8e8e8" : `#${hex}`;
 }
 
-export function BrandIcon({
-  icon,
-  size,
-}: {
-  icon: SimpleIcon;
-  size: number;
-}) {
+export function BrandIcon({ icon, size }: { icon: SimpleIcon; size: number }) {
   return (
     <svg
       width={size}
