@@ -1,6 +1,6 @@
 # Phase 6 release candidate
 
-Updated 2026-11-21 for draft PR #20 into `codex/phase-6-owner-auth-deployment`.
+Updated 2026-11-28 for CI run 44918111480 on `codex/phase-6-owner-auth-deployment`.
 The owner approvals below are prepared for review. Fill deployment-specific values
 in protected operator storage. Use placeholders in GitHub and enter credentials
 only in the owner's terminal or secret store.
@@ -10,26 +10,28 @@ only in the owner's terminal or secret store.
 | Item                            | Value                                                                        |
 | ------------------------------- | ---------------------------------------------------------------------------- |
 | Source branch                   | `codex/phase-6-owner-auth-deployment`                                        |
-| Source commit                   | `29eaa9e7ac5614f4555f740f6a946772549fcdc4`                                   |
+| Source commit                   | `66b45a6dd3d57a2b00286f61efc6e478db56d4a0`                                   |
 | Target platform                 | Linux ARM64, Node 24.22.2                                                    |
-| Tar filename                    | `control-center-29eaa9e7ac5614f4555f740f6a946772549fcdc4-linux-arm64.tar.gz` |
-| Tar size                        | 176,857,799 bytes                                                            |
-| Tar SHA-256                     | `940f4354e52f105ffec65ab02ca07b379175c5e61d3d2cc573923e64906e6774`           |
-| Embedded `release.json` SHA-256 | `98a1ebe77e9c0df73f694677d67dfcda4786c51e18923b4eaf22408f8027891b`           |
+| Tar filename                    | `control-center-66b45a6dd3d57a2b00286f61efc6e478db56d4a0-linux-arm64.tar.gz` |
+| Tar size                        | 176,861,506 bytes                                                            |
+| Tar SHA-256                     | `e086e21a79ee556cf57e8d880a9fcac276fe2189b003abf9517196af6cb5b455`           |
+| Embedded `release.json` SHA-256 | `588a40fdd736264814158a4bb874276c7d2dab6ade253dade70e0c9cb5b187c9`           |
 
-The exact target-branch commit includes [PR #21](https://github.com/Clepperis/control-center/pull/21).
+The source commit merges [PR #20](https://github.com/Clepperis/control-center/pull/20)
+on top of `29eaa9e`. The commit range changes only six files under `docs/`.
 GitHub Actions built and ran that payload on native Linux ARM64. The checks covered
 password login, persistence, worker restart, PostgreSQL runtime-role boundaries,
 and real PostgreSQL dump and isolated restore with local rclone encryption.
 The downloaded tar and embedded manifest hashes matched the CI receipt. All nine
 SQL files and the shipped deploy, backup and roles files matched the manifest
 and source bytes. The artifact binds the source commit above. Re-review any new
-payload, SQL or ops changes. The Actions download expires on 2026-11-28 at
-12:08 UTC. Keep a verified private copy before then, or review and record the
-hashes of a fresh CI build before approving it.
-[CI run](https://github.com/Clepperis/control-center/actions/runs/44902204714) ·
-[ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44902204714/job/136840256420) ·
-[Artifact download](https://github.com/Clepperis/control-center/actions/runs/44902204714/artifacts/14706646361)
+payload, SQL or ops changes. GitHub Actions uses seven-day retention for the artifact.
+The download is available until 2026-12-05 at 19:16:03 UTC. Keep a verified
+private copy before then, or review and record the hashes of a fresh CI build
+before approving it.
+[CI run](https://github.com/Clepperis/control-center/actions/runs/44918111480) ·
+[ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44918111480/job/141087296548) ·
+[Artifact download](https://github.com/Clepperis/control-center/actions/runs/44918111480/artifacts/15277810901)
 
 PR #21 requires a boolean `review.liveModelEnabled`. With `true`, the validator
 requires `LIVE_MODEL_ENABLED=true` in both reviewed env files, including both
@@ -219,9 +221,9 @@ D's rollback gate before taking the application offline.
    ```json
    {
      "version": 1,
-     "commit": "29eaa9e7ac5614f4555f740f6a946772549fcdc4",
-     "artifactSha256": "940f4354e52f105ffec65ab02ca07b379175c5e61d3d2cc573923e64906e6774",
-     "manifestSha256": "98a1ebe77e9c0df73f694677d67dfcda4786c51e18923b4eaf22408f8027891b",
+     "commit": "66b45a6dd3d57a2b00286f61efc6e478db56d4a0",
+     "artifactSha256": "e086e21a79ee556cf57e8d880a9fcac276fe2189b003abf9517196af6cb5b455",
+     "manifestSha256": "588a40fdd736264814158a4bb874276c7d2dab6ade253dade70e0c9cb5b187c9",
      "targetMachineSha256": "<TARGET_MACHINE_SHA256>",
      "hostname": "<APP_HOSTNAME>",
      "port": 3210,
@@ -496,7 +498,7 @@ dependency PR was opened. The earlier audit counts are historical.
 | Category       | Evidence                                                                                                                                                                                                                                                                                                                                                                                          |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Requested      | Updated release candidate and four separate owner approval packages in [draft PR #20](https://github.com/Clepperis/control-center/pull/20).                                                                                                                                                                                                                                                       |
-| Implemented    | Candidate points to the post-#21 source. The artifact, manifest, SQL checksums and live-chat review decision are pinned above.                                                                                                                                                                                                                                                                    |
+| Implemented    | Candidate points to the post-#20 source. The artifact, manifest, SQL checksums and live-chat review decision are pinned above.                                                                                                                                                                                                                                                                    |
 | Tested locally | Verified tar/manifest/source identity, nine SQL checksums, packaged ops parity and the prior artifact's hashes and nine-entry schema. Passed 13 deployment/password tests, both audit commands and documentation checks. The [November 18 rehearsal](INTEGRATION-VALIDATION.md#2026-11-18-local-release-package-revalidation) provides earlier PostgreSQL upgrade and encrypted restore evidence. |
-| CI-verified    | [Exact source run](https://github.com/Clepperis/control-center/actions/runs/44902204714) passed Linux validation, native ARM64 build/execution, real PostgreSQL runtime checks and encrypted isolated restore.                                                                                                                                                                                    |
+| CI-verified    | [Exact source run](https://github.com/Clepperis/control-center/actions/runs/44918111480) passed Linux validation, native ARM64 build/execution, real PostgreSQL runtime checks and encrypted isolated restore.                                                                                                                                                                                    |
 | Not done       | A–D require owner approval and execution. Host inventory, private hashes, compatible rollback, live Nexos, off-host Drive recovery, and post-activation observations remain unverified.                                                                                                                                                                                                           |
