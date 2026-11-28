@@ -85,7 +85,7 @@ export function DemoChat() {
       <PageHeading
         eyebrow="Pokalbis"
         title="Pokalbis"
-        description="Užrašykite mintį. Demonstracijoje ji liks vietiniu juodraščiu."
+        description="Paprašykite AI ko nors. Demonstracijoje mintis lieka tik juodraštis."
       />
       <div className="demo-chat">
         <div className="demo-chat-intro">
@@ -118,8 +118,8 @@ export function Projects({ data }: { data: Dashboard }) {
     <>
       <PageHeading
         eyebrow="Projektai ir užduotys"
-        title="Projektai ir užduotys"
-        description="Projektai jungia tikslus, žinias ir darbus. Agentų užduočių vykdymą valdys Paperclip."
+        title="Darbai"
+        description="Jūsų projektai ir užduotys: kas daroma, kas laukia jūsų."
         action={
           data.mode === "demo" ? (
             <Modal
@@ -255,7 +255,7 @@ export function Agents({ data }: { data: Dashboard }) {
       <PageHeading
         eyebrow="Agentai"
         title="Agentai"
-        description="Paperclip valdo deleguotas užduotis, vykdymą, biudžetus ir savo patvirtinimus."
+        description="Kas dirba jūsų komandoje (Paperclip). Čia tik peržiūra – nieko nekeičiama."
       />
       <div className="panel divide-y divide-stone-100">
         {data.agents.length ? (
@@ -295,7 +295,7 @@ export function Knowledge({ demo }: { demo: boolean }) {
       <PageHeading
         eyebrow="Žinios ir atmintis"
         title="Žinios ir atmintis"
-        description="Markdown failai bus patvirtintų žinių šaltinis. Paieškos indeksą bus galima atkurti iš jų."
+        description="Jūsų dokumentai ir užrašai. Iš jų AI ima faktus."
       />
       <div className="panel">
         <EmptyState
@@ -359,7 +359,7 @@ export function Settings({
       <PageHeading
         eyebrow="Nustatymai ir ryšiai"
         title="Nustatymai ir ryšiai"
-        description="Čia matoma šios programos prieiga. Kūrimo įrankių prisijungimai savaime neperduodami programai."
+        description="Kokios paslaugos prijungtos ir ar jos veikia."
       />
       <SectionTitle title="Programos ryšiai" />
       <div className="panel divide-y divide-stone-100">

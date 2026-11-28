@@ -68,7 +68,7 @@ export function UsageStatisticsView({
       <PageHeading
         eyebrow="Stebėsena"
         title="Statistika"
-        description="Model requests, errors, tokens ir cost eurais pagal nexos ataskaitas (1 nexos credit = 1 €). Kaina žinoma tik po užklausos."
+        description="Kiek kartų naudotas AI ir kiek tai kainavo (1 nexos credit = 1 €)."
       />
       <UsageStatisticsBody stats={stats} />
       <CombinedUsage snapshot={snapshot} now={now} />

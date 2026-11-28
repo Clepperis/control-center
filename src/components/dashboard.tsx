@@ -148,8 +148,8 @@ export function Overview({ data }: { data: Dashboard }) {
     <>
       <PageHeading
         eyebrow="Darbo erdvė"
-        title="Apžvalga"
-        description="Sprendimai, darbai ir programos ryšiai."
+        title="Šiandien"
+        description="Kas laukia jūsų sprendimo ir kas pasikeitė."
         action={
           <Link className="button button-primary" href="/chat">
             <ChatCircle size={17} />

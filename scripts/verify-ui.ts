@@ -15,7 +15,7 @@ try {
   await mkdir(".local/screenshots", { recursive: true });
   await page.goto(base);
   await expect(
-    page.getByRole("heading", { name: "Apžvalga", exact: true }),
+    page.getByRole("heading", { name: "Šiandien", exact: true }),
   ).toBeVisible();
   await page.screenshot({
     path: ".local/screenshots/overview-desktop.png",
@@ -95,15 +95,23 @@ try {
   ).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base);
-  await page.getByLabel("Apie šį puslapį").click();
+  // Every page explains itself in one visible sentence.
   await expect(
-    page.getByText("Sprendimai, darbai ir programos ryšiai.", { exact: true }),
+    page.getByText("Kas laukia jūsų sprendimo ir kas pasikeitė.", {
+      exact: true,
+    }),
   ).toBeVisible();
-  const helpBounds = await page.locator(".page-info p").boundingBox();
+  const helpBounds = await page.locator(".page-intro").boundingBox();
   expect(
     helpBounds && helpBounds.x >= 0 && helpBounds.x + helpBounds.width <= 390,
   ).toBe(true);
-  await page.getByLabel("Apie šį puslapį").click();
+  // The phone tab bar reaches the five main places in one tap.
+  await page
+    .getByRole("navigation", { name: "Greita navigacija" })
+    .getByRole("link", { name: "Darbai" })
+    .click();
+  await expect(page).toHaveURL(`${base}/projects`);
+  await page.goto(base);
   await page.getByRole("button", { name: "Atverti meniu" }).click();
   await page
     .getByRole("dialog")
