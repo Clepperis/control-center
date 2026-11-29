@@ -293,7 +293,7 @@ D's rollback gate before taking the application offline.
      },
      "previous": {
        "commit": "788a27783c7547ac34e8c4e684ce528ff35cba45",
-       "manifestSha256": "958a5ad22aff0dbaeea85647b9ebedb926fa486d742394dc352cab75de4b754b",
+       "manifestSha256": "4475807d76f2bd41d22ecced702573893937f56e416e653d895966b0466ec637",
        "configSha256": {
          "web": "<PREVIOUS_WEB_ENV_SHA256>",
          "worker": "<PREVIOUS_WORKER_ENV_SHA256>"
@@ -441,9 +441,9 @@ services.
    a process-only switch after SQL, select a retained release with the exact
    nine-migration ledger and a verified password boundary. The proposed target
    for the compatibility rehearsal is `788a27783c7547ac34e8c4e684ce528ff35cba45`
-   with tar SHA-256
-   `685d75a98e669c8cc9ab3bcb6f91e1f0681f6dc238d2d2b10c6cd4a388b19285` and manifest
-   SHA-256 `958a5ad22aff0dbaeea85647b9ebedb926fa486d742394dc352cab75de4b754b`.
+   with a 176,857,819-byte tar, SHA-256
+   `470b7f880bbb7db234adff7cf62619f965fcec807f6c38f0dcbf0929487e396b`, and manifest
+   SHA-256 `4475807d76f2bd41d22ecced702573893937f56e416e653d895966b0466ec637`.
    Its downloaded manifest has the identical nine entries and native CI passed
    password login and runtime-role checks. Record and verify its protected
    env digests privately. Rehearse both releases against a restored, isolated
@@ -454,8 +454,8 @@ services.
    Verify schema with `dist/migrate.mjs --check`, matching execution flags,
    owner login, anonymous denial and the matching worker heartbeat. There is
    currently no host-verified compatible target.
-   [Prior ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44901565159/job/136838375212) ·
-   [Prior artifact](https://github.com/Clepperis/control-center/actions/runs/44901565159/artifacts/14706137958)
+   [Prior ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44901565159/job/141107451334) ·
+   [Prior artifact](https://github.com/Clepperis/control-center/actions/runs/44901565159/artifacts/15279817769)
 2. For an approved compatible host drill, freeze writes and record current
    units and readiness. Stop the active pair. Verify both are inactive before
    starting the exact approved previous pair.
