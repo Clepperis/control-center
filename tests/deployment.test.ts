@@ -27,7 +27,7 @@ const review = {
   port: 3210,
   dataRoot: "/var/lib/control-center",
   executionEnabled: false,
-  liveModelEnabled: false,
+  liveModelEnabled: { web: false, worker: false },
   migrationsAppliedSeparately: true,
   schema,
   configSha256: { web: "e".repeat(64), worker: "f".repeat(64) },
@@ -71,17 +71,26 @@ it("binds owner procedure to exact release/artifact/target/config/schema and exp
     [{ ...review, executionEnabled: true }, approval, hash, machine],
     [{ ...review, liveModelEnabled: undefined }, approval, hash, machine],
     [{ ...review, liveModelEnabled: "true" }, approval, hash, machine],
-    [review, { ...approval, expiresAt: "2000-01-01" }, hash, machine],
-  ] as const)
-    expect(() => validateReview(r, a, h, m)).toThrow();
-  expect(() =>
-    validateReview(
-      { ...review, liveModelEnabled: true },
+    [{ ...review, liveModelEnabled: true }, approval, hash, machine],
+    [{ ...review, liveModelEnabled: null }, approval, hash, machine],
+    [{ ...review, liveModelEnabled: { web: true } }, approval, hash, machine],
+    [
+      { ...review, liveModelEnabled: { web: true, worker: "false" } },
       approval,
       hash,
       machine,
-    ),
-  ).not.toThrow();
+    ],
+    [review, { ...approval, expiresAt: "2000-01-01" }, hash, machine],
+  ] as const)
+    expect(() => validateReview(r, a, h, m)).toThrow();
+  // Chat in web only (the current production state) and chat in both.
+  for (const liveModelEnabled of [
+    { web: true, worker: false },
+    { web: true, worker: true },
+  ])
+    expect(() =>
+      validateReview({ ...review, liveModelEnabled }, approval, hash, machine),
+    ).not.toThrow();
 });
 it("lets only an explicitly reviewed live chat switch on; other execution stays off", () => {
   const off = {
