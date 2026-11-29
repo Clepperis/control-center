@@ -84,8 +84,10 @@ export async function verifyIntegratedOwnerUi({
     ).toBe(413);
     const listed = await rpc("tools/list");
     expect(listed.tools.map((t: { name: string }) => t.name).sort()).toEqual([
+      "get_document",
       "knowledge_search",
       "list_automations",
+      "list_documents",
       "list_lessons",
       "propose_lesson",
       "request_automation_run",
