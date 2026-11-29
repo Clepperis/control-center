@@ -7,8 +7,9 @@ import {
   LiveChat,
   LiveOverview,
   LiveAgents,
-  RunFeed,
 } from "@/components/live-workspace";
+import { TaskBoard } from "@/components/task-board";
+import { fromRun } from "@/domain/task-view";
 import { setupStatus, getStore } from "@/server/runtime";
 import { usageStatistics } from "@/server/observability/stats";
 import { nexosBudget, nexosBudgetConfig } from "@/server/observability/budget";
@@ -93,18 +94,13 @@ export default async function Page({
       return (
         <>
           <PageHeading
-            eyebrow="Projektai ir užduotys"
-            title="Deleguotų darbų peržiūra"
-            description="Čia rodomi programos planai ir susietos Paperclip užduotys. Išorinio darbo būseną valdo Paperclip."
+            eyebrow="Darbai"
+            title="Užduotys"
+            description="Ką AI ir agentai daro jūsų prašymu. Atidarykite užduotį – matysite eigą ir galėsite apie ją kalbėtis."
           />
-          <ProjectKnowledgeLinks />
           {live.error && <p className="notice mb-5">{live.error}</p>}
-          <RunFeed runs={live.runs} />
-          {!live.runs.length && (
-            <p className="muted">
-              Išsaugotų planų nėra. Pirmą užduotį apibrėžkite pokalbyje.
-            </p>
-          )}
+          <TaskBoard tasks={live.runs.map(fromRun)} live />
+          <ProjectKnowledgeLinks />
         </>
       );
   }
