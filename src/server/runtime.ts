@@ -1,6 +1,6 @@
 import "server-only";
 import { openPostgres } from "./db/postgres";
-import { Store } from "./orchestration/store";
+import { Store, DomainError } from "./orchestration/store";
 import { OrchestrationService } from "./orchestration/service";
 import { NexosGateway, type PlanningGateway } from "@/integrations/nexos";
 import {
@@ -151,6 +151,7 @@ export function configuredToolHub(owner: string): ToolHubDeps {
         query,
       );
       return passages.map((p) => ({
+        documentId: p.documentId,
         citation: p.citation,
         title: p.title,
         heading: p.heading ?? null,
@@ -180,6 +181,39 @@ export function configuredToolHub(owner: string): ToolHubDeps {
       return { id: l.id, state: l.state, occurrences: l.occurrences };
     },
     approvedLessons: () => getLessonService().approved(owner),
+    async listDocuments(projectId) {
+      if (!process.env.KNOWLEDGE_ROOT)
+        throw new IntegrationError("configuration");
+      const docs = await getKnowledgeService().list(owner, {
+        projectId,
+        includeGlobal: true,
+      });
+      return docs
+        .filter((d) => d.supersededBy === null)
+        .map((d) => ({
+          id: d.id,
+          title: d.title,
+          kind: d.kind,
+          updatedAt: d.updatedAt,
+        }));
+    },
+    async getDocument(id) {
+      if (!process.env.KNOWLEDGE_ROOT)
+        throw new IntegrationError("configuration");
+      try {
+        // read() checks ownership and reconciles the Markdown file first.
+        const { document, body } = await getKnowledgeService().read(owner, id);
+        return {
+          id: document.id,
+          title: document.title,
+          contentType: document.contentType,
+          body,
+        };
+      } catch (error) {
+        if (error instanceof DomainError && error.status === 404) return null;
+        throw error;
+      }
+    },
     audit: new DatabaseToolCallSink(db()),
   };
 }

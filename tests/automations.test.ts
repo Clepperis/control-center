@@ -110,6 +110,26 @@ beforeEach(async () => {
     executionUrl(w, id) {
       return `https://n8n.example/workflow/${w}/executions/${id}`;
     },
+    async workflowFlow(id) {
+      return {
+        columns: [
+          [
+            {
+              name: `start-${id}`,
+              label: "Paleidus rankiniu būdu",
+              service: "manualTrigger",
+              kind: "trigger" as const,
+              writes: false,
+              disabled: false,
+              branch: null,
+              helpers: [],
+            },
+          ],
+        ],
+        edges: [],
+        truncated: false,
+      };
+    },
   };
   service = new AutomationService(store, adapter, settings);
 });
@@ -118,6 +138,22 @@ afterEach(async () => {
 });
 const propose = () =>
   service.propose(owner, randomUUID(), contract.key, { text: "labas" });
+describe("workflow diagrams", () => {
+  it("draws only workflows in the owner's verified catalog", async () => {
+    await expect(service.flow(owner, "business")).rejects.toMatchObject({
+      status: 404,
+    });
+    await service.syncCatalog(owner);
+    const flow = await service.flow(owner, "business");
+    expect(flow.columns[0][0].name).toBe("start-business");
+    await expect(service.flow(owner, "not-in-catalog")).rejects.toMatchObject({
+      status: 404,
+    });
+    await expect(
+      service.flow("someone-else", "business"),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
 describe("durable n8n requests with test-only external substitutes", () => {
   it("reports missing and invalid application configuration without inheriting a verified catalog", async () => {
     await service.syncCatalog(owner);

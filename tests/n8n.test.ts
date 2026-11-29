@@ -16,6 +16,57 @@ const json = (value: unknown, status = 200) =>
     status,
     headers: { "content-type": "application/json" },
   });
+describe("n8n workflow diagrams", () => {
+  it("reads one workflow and keeps only identifiers, never parameter values", async () => {
+    const call = vi.fn(async () => ({
+      workflow: {
+        nodes: [
+          {
+            name: "Start",
+            type: "n8n-nodes-base.manualTrigger",
+            parameters: {},
+          },
+          {
+            name: "Send",
+            type: "n8n-nodes-base.gmail",
+            parameters: {
+              operation: "send",
+              sendTo: "private@example.com",
+              message: "SECRET BODY",
+            },
+            credentials: { gmailOAuth2: { id: "1", name: "Owner" } },
+          },
+        ],
+        connections: {
+          Start: { main: [[{ node: "Send", type: "main", index: 0 }]] },
+        },
+      },
+    }));
+    const flow = await new N8nClient(config, { call }).workflowFlow("wf_1");
+    expect(call).toHaveBeenCalledWith("get_workflow_details", {
+      workflowId: "wf_1",
+      detailLevel: "full",
+    });
+    expect(flow.columns[1][0]).toMatchObject({
+      label: "Gmail: siunčia",
+      writes: true,
+    });
+    const text = JSON.stringify(flow);
+    for (const secret of ["private@example.com", "SECRET BODY", "gmailOAuth2"])
+      expect(text).not.toContain(secret);
+  });
+
+  it("rejects unsafe ids and malformed definitions", async () => {
+    const call = vi.fn(async () => ({ workflow: { nodes: "nope" } }));
+    const client = new N8nClient(config, { call });
+    await expect(client.workflowFlow("../x")).rejects.toThrow();
+    expect(call).not.toHaveBeenCalled();
+    await expect(client.workflowFlow("wf_1")).rejects.toBeInstanceOf(
+      IntegrationError,
+    );
+  });
+});
+
 describe("n8n official MCP transport with deterministic HTTP substitutes", () => {
   it("uses only the configured endpoint and bearer credential, completes legacy handshake and parses tool output", async () => {
     const f = vi.fn<typeof fetch>(async (url, init) => {

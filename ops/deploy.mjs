@@ -45,7 +45,10 @@ export function validateReview(
   );
   requireValue(
     review.executionEnabled === false &&
-      typeof review.liveModelEnabled === "boolean" &&
+      review.liveModelEnabled !== null &&
+      typeof review.liveModelEnabled === "object" &&
+      typeof review.liveModelEnabled.web === "boolean" &&
+      typeof review.liveModelEnabled.worker === "boolean" &&
       review.migrationsAppliedSeparately === true,
     "unreviewed_effects",
   );
@@ -188,6 +191,9 @@ export function checkExecutionFlags(env, liveModelEnabled) {
       "execution_must_remain_disabled",
     );
 }
+/**
+ * @param {{ web: boolean, worker: boolean }} liveModelEnabled reviewed per role
+ */
 export async function verifyConfig(
   directory,
   commit,
@@ -219,7 +225,8 @@ export async function verifyConfig(
       ),
       "privileged_runtime_configuration",
     );
-    checkExecutionFlags(env, liveModelEnabled);
+    // The owner decides live chat per process (e.g. web on, worker off).
+    checkExecutionFlags(env, liveModelEnabled[role]);
     requireValue(
       env.DATA_MODE === "live" &&
         env.KNOWLEDGE_ROOT === "/var/lib/control-center/knowledge" &&

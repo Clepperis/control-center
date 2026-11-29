@@ -1,6 +1,8 @@
 import { PageHeading } from "./dashboard";
 import { formatEuro } from "./money";
 import { CombinedUsage } from "./combined-usage";
+import { BudgetMeter } from "./budget-meter";
+import type { NexosBudget } from "@/domain/budget";
 import type { UsageSnapshot } from "@/domain/usage";
 import type {
   UsageBucket,
@@ -56,10 +58,12 @@ function UsageTable({
 
 export function UsageStatisticsView({
   stats,
+  budget = null,
   snapshot = null,
   now,
 }: {
   stats: UsageStatistics | null;
+  budget?: NexosBudget | null;
   snapshot?: UsageSnapshot | null;
   now: number;
 }) {
@@ -70,6 +74,7 @@ export function UsageStatisticsView({
         title="Statistika"
         description="Kiek kartų naudotas AI ir kiek tai kainavo (1 nexos credit = 1 €)."
       />
+      {stats ? <BudgetMeter budget={budget} /> : null}
       <UsageStatisticsBody stats={stats} />
       <CombinedUsage snapshot={snapshot} now={now} />
     </>
