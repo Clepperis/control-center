@@ -2067,3 +2067,31 @@ textarea.input {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Phase 3: monthly nexos budget meter. */
+.budget-meter {
+  padding: 14px 16px;
+}
+.budget-meter > * + * {
+  margin-top: 8px;
+}
+.budget-figures {
+  font-variant-numeric: tabular-nums;
+}
+.budget-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.budget-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.budget-warning > span {
+  background: var(--warning);
+}
+.budget-exceeded > span {
+  background: var(--danger);
+}
