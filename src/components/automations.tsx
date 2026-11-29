@@ -16,6 +16,9 @@ import {
 } from "@/domain/automations";
 import { isStale } from "@/domain/orchestration";
 import { Badge, EmptyState, SectionTitle } from "./ui";
+import { FlowDiagram, FlowLegend } from "./automation-flow";
+import type { FlowGraph } from "@/domain/automation-flow";
+import { exampleFlows } from "@/data/automation-examples";
 import { WorkspaceHeader } from "./shell";
 
 async function request<T>(url: string, body?: unknown): Promise<T> {
@@ -376,6 +379,30 @@ export function AutomationWorkspace({ live }: { live: boolean }) {
   );
   const [proposal, setProposal] = useState<AutomationRun | null>(null),
     [busy, setBusy] = useState(false);
+  // Workflow id → diagram, or a plain status/error message while loading.
+  const [flows, setFlows] = useState<Record<string, FlowGraph | string>>({});
+  async function toggleFlow(workflowId: string) {
+    if (flows[workflowId]) {
+      setFlows((v) =>
+        Object.fromEntries(Object.entries(v).filter(([k]) => k !== workflowId)),
+      );
+      return;
+    }
+    setFlows((v) => ({ ...v, [workflowId]: "Įkeliama schema…" }));
+    try {
+      const flow = await request<FlowGraph>("/api/automations", {
+        action: "flow",
+        workflowId,
+      });
+      setFlows((v) => ({ ...v, [workflowId]: flow }));
+    } catch (e) {
+      setFlows((v) => ({
+        ...v,
+        [workflowId]:
+          e instanceof Error ? e.message : "Schemos gauti nepavyko.",
+      }));
+    }
+  }
   async function load() {
     setSnapshot(await request("/api/automations"));
   }
@@ -463,7 +490,7 @@ export function AutomationWorkspace({ live }: { live: boolean }) {
     <>
       <WorkspaceHeader
         title="Automatizacijos"
-        description="n8n valdo darbo eigas ir vykdymą. Čia peržiūrite katalogą, patvirtinate leidžiamą užklausą ir sekate tikrą jos būseną."
+        description="Čia matote, ką daro kiekviena n8n automatizacija: kas ją paleidžia, kokie žingsniai ir ką ji keičia. Paleisti galima tik jums patvirtinus."
         action={
           live ? (
             <button
@@ -479,20 +506,24 @@ export function AutomationWorkspace({ live }: { live: boolean }) {
       />
       <div className="automation-content">
         {!live ? (
-          <EmptyState
-            icon={<Lightning size={24} />}
-            title="Demonstracinis režimas"
-          >
-            <p>
-              Tikros n8n užklausos čia nesiunčiamos. Programos katalogui ir
-              išliekamiems patvirtinimams reikia operacinio režimo, PostgreSQL
-              ir atskiros n8n prieigos.
+          <>
+            <p className="notice">
+              Pavyzdžiai. Prijungus n8n čia matysite savo tikras
+              automatizacijas.{" "}
+              <Link className="text-link" href="/settings">
+                Nustatymai ir ryšiai
+                <ArrowUpRight size={12} />
+              </Link>
             </p>
-            <Link className="text-link mt-4" href="/settings">
-              Nustatymai ir ryšiai
-              <ArrowUpRight size={13} />
-            </Link>
-          </EmptyState>
+            <FlowLegend />
+            {exampleFlows.map((example) => (
+              <section className="flow-card" key={example.id}>
+                <h2>{example.name}</h2>
+                <p className="muted mt-1">{example.purpose}</p>
+                <FlowDiagram flow={example.flow} title={example.name} />
+              </section>
+            ))}
+          </>
         ) : (
           <>
             <div className="automation-connection">
@@ -559,23 +590,25 @@ export function AutomationWorkspace({ live }: { live: boolean }) {
                     {w.description && (
                       <p className="muted mt-1">{w.description}</p>
                     )}
-                    <div className="automation-flags">
-                      <span>
-                        n8n:{" "}
-                        {w.active === null
-                          ? "Publikavimo būsena nežinoma"
-                          : w.active
-                            ? "Publikuota / aktyvi"
-                            : "Nepublikuota / neaktyvi"}
-                      </span>
-                      <span>
-                        MCP: {w.availableInMCP ? "Prieinama" : "Neįjungta"}
-                      </span>
-                      <span>
-                        Control Center:{" "}
-                        {w.eligible ? "Sutartis patikrinta" : "Tik peržiūra"}
-                      </span>
-                    </div>
+                    <p className="automation-flags">
+                      {w.eligible
+                        ? "Galima paleisti iš čia, kai patvirtinsite"
+                        : w.active
+                          ? "Veikia n8n · čia tik peržiūra"
+                          : "n8n išjungta · čia tik peržiūra"}
+                    </p>
+                    {flows[w.id] ? (
+                      typeof flows[w.id] === "string" ? (
+                        <p className="muted mt-2" role="status">
+                          {flows[w.id] as string}
+                        </p>
+                      ) : (
+                        <FlowDiagram
+                          flow={flows[w.id] as FlowGraph}
+                          title={w.name}
+                        />
+                      )
+                    ) : null}
                     {snapshot?.runs
                       .filter(
                         (r) => r.contract.workflowId === w.id && r.externalId,
@@ -595,6 +628,13 @@ export function AutomationWorkspace({ live }: { live: boolean }) {
                     )}
                   </div>
                   <div className="automation-catalog-actions">
+                    <button
+                      className="button"
+                      aria-expanded={!!flows[w.id]}
+                      onClick={() => toggleFlow(w.id)}
+                    >
+                      {flows[w.id] ? "Slėpti schemą" : "Rodyti schemą"}
+                    </button>
                     <a
                       className="text-link"
                       href={w.workflowUrl}

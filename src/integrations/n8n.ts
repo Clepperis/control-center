@@ -8,6 +8,7 @@ import type { AutomationContract, CatalogWorkflow } from "@/domain/automations";
 import type { N8nConfig } from "@/server/config";
 import { IntegrationError, type Fetcher } from "./errors";
 import { canonicalJson } from "@/server/canonical-json";
+import { buildFlow } from "@/domain/automation-flow";
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const date = z.string().datetime({ offset: true }).nullable();
@@ -321,6 +322,42 @@ export class N8nClient implements AutomationAdapter {
       workflowUrl: this.workflowUrl(w.id),
     }));
     return { workflows, truncated: parsed.data.count > workflows.length };
+  }
+  async workflowFlow(workflowId: string) {
+    const raw = await this.tools.call("get_workflow_details", {
+      workflowId: id.parse(workflowId),
+      detailLevel: "full",
+    });
+    // Only names, types, the disabled flag and identifier-like operation
+    // fields are read; buildFlow drops every other parameter.
+    const parsed = z
+      .object({
+        workflow: z.object({
+          nodes: z
+            .array(
+              z.object({
+                name: z.string().max(200),
+                type: z.string().max(200),
+                disabled: z.boolean().optional(),
+                parameters: z.record(z.string(), z.unknown()).optional(),
+              }),
+            )
+            .max(500),
+          connections: z.unknown(),
+        }),
+      })
+      .safeParse(raw);
+    if (!parsed.success) throw new IntegrationError("malformed");
+    const nodes = parsed.data.workflow.nodes.map((n) => ({
+      name: n.name,
+      type: n.type,
+      disabled: n.disabled,
+      parameters: {
+        operation: n.parameters?.operation,
+        method: n.parameters?.method,
+      },
+    }));
+    return buildFlow(nodes, parsed.data.workflow.connections);
   }
   async verifyContract(contract: AutomationContract) {
     verifySafeDefinition(

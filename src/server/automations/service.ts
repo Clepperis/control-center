@@ -108,6 +108,13 @@ export class AutomationService {
       executionEnabled: this.settings.enabled,
     };
   }
+  /** Diagram of one workflow from the owner's last verified catalog. */
+  async flow(owner: string, workflowId: string) {
+    const catalog = await this.catalog(owner);
+    if (!catalog.workflows.some((w) => w.id === workflowId))
+      throw new DomainError(404, "not_found");
+    return this.adapter.workflowFlow(workflowId);
+  }
   async syncCatalog(owner: string) {
     if (!this.settings.configured) return this.catalog(owner);
     try {

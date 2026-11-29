@@ -1,6 +1,7 @@
 import type { Agent } from "@/domain/models";
 import type { ExternalApproval } from "@/domain/orchestration";
 import type { AutomationContract, CatalogWorkflow } from "@/domain/automations";
+import type { FlowGraph } from "@/domain/automation-flow";
 // Domain-facing contracts, not speculative external API payloads.
 export interface PaperclipAdapter {
   listAgents(signal?: AbortSignal): Promise<Agent[]>;
@@ -44,6 +45,8 @@ export interface AutomationAdapter {
   ): Promise<{ ids: string[]; complete: boolean }>;
   workflowUrl(id: string): string;
   executionUrl(workflowId: string, id: string): string;
+  /** Read-only picture of one workflow; never includes node parameters. */
+  workflowFlow(workflowId: string): Promise<FlowGraph>;
 }
 export interface AutomationExecution {
   id: string;
