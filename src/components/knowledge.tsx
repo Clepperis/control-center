@@ -339,7 +339,7 @@ export function KnowledgeWorkspace() {
       <PageHeading
         eyebrow="Projektų žinios ir atmintis"
         title="Žinios"
-        description="Privatūs Markdown dokumentai, tikros versijos ir tik jūsų patvirtinta ilgalaikė atmintis."
+        description="Jūsų dokumentai ir užrašai. Iš jų AI ima faktus, o ilgalaikę atmintį tvirtinate jūs."
       />
       <div className="knowledge-toolbar">
         <label>

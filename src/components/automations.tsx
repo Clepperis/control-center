@@ -490,7 +490,7 @@ export function AutomationWorkspace({ live }: { live: boolean }) {
     <>
       <WorkspaceHeader
         title="Automatizacijos"
-        description="Čia matote, ką daro kiekviena n8n automatizacija: kas ją paleidžia, kokie žingsniai ir ką ji keičia. Paleisti galima tik jums patvirtinus."
+        description="Ką daro jūsų n8n automatizacijos. Paleisti galima tik jums patvirtinus."
         action={
           live ? (
             <button

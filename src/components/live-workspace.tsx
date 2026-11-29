@@ -408,8 +408,8 @@ export function LiveOverview({
     <>
       <PageHeading
         eyebrow="Savininko darbo erdvė"
-        title="Apžvalga"
-        description="Sprendimai, darbai ir paskutinė išsaugota jų būsena."
+        title="Šiandien"
+        description="Kas laukia jūsų sprendimo ir kas pasikeitė."
         action={
           <Link href="/chat" className="button button-primary">
             <ChatCircle size={17} />
@@ -721,7 +721,7 @@ export function LiveChat({ setup }: { setup: Setup }) {
       <PageHeading
         eyebrow="Pokalbis ir planavimas"
         title="Pokalbis"
-        description="Atsakymai, planai ir deleguotų darbų eiga."
+        description="Paprašykite AI ko nors. Prieš ką nors darydamas jis parodys planą."
       />
       <div className="chat-layout">
         <aside className="chat-history">
@@ -1056,7 +1056,7 @@ export function LiveAgents() {
       <PageHeading
         eyebrow="Agentai"
         title="Agentai"
-        description="Tikrinama programos operatoriaus prieiga ir leidžiamų agentų sąrašas. Agentai neaktyvuojami ir jų nustatymai nekeičiami."
+        description="Kas dirba jūsų komandoje (Paperclip). Čia tik peržiūra – nieko nekeičiama."
         action={
           <button className="button" disabled={busy} onClick={check}>
             <ArrowClockwise size={17} />

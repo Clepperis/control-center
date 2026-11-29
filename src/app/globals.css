@@ -2068,6 +2068,75 @@ textarea.input {
   gap: 8px;
 }
 
+/* Simpler navigation: one visible sentence per page, five main places,
+   the rest under "Daugiau", and a phone tab bar. */
+.topbar {
+  padding-block: 8px;
+}
+.page-intro {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  max-width: 70ch;
+}
+.nav-more > summary {
+  list-style: none;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.nav-more > summary::-webkit-details-marker {
+  display: none;
+}
+.nav-more-caret {
+  margin-left: auto;
+  transition: transform 0.12s;
+}
+.nav-more[open] .nav-more-caret {
+  transform: rotate(180deg);
+}
+.nav-more > .workspace-nav {
+  margin-top: 2px;
+  padding-left: 8px;
+}
+.tab-bar {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .tab-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--nav);
+  }
+  .tab-bar-item {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 4px 2px;
+    border-radius: 8px;
+    color: var(--quiet);
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .tab-bar-item[aria-current="page"] {
+    color: var(--ink);
+    background: var(--surface-raised);
+  }
+  .app-body {
+    margin-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-more-caret {
+    transition: none;
+  }
+}
 /* Automation flow diagrams: a plain left-to-right picture of an n8n workflow. */
 .flow-card {
   margin-top: 16px;

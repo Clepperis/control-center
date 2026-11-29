@@ -141,7 +141,7 @@ export function LessonsWorkspace({ live }: { live: boolean }) {
       <PageHeading
         eyebrow="Mokymasis"
         title="Pamokos"
-        description="Taisyklės iš jūsų įvertinimų, pataisymų ir klaidų. Modeliai ir agentai naudoja tik jūsų patvirtintas."
+        description="Taisyklės, kurias AI išmoko iš klaidų. Naudojamos tik jūsų patvirtintos."
       />
       {!live ? (
         <p className="notice">
