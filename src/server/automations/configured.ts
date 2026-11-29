@@ -28,6 +28,7 @@ export function configuredAutomations(store: Store, env: Env = process.env) {
       findExecutions: unavailable,
       workflowUrl: () => "",
       executionUrl: () => "",
+      workflowFlow: unavailable,
     };
     return new AutomationService(store, adapter, {
       configured: false,

@@ -16,10 +16,24 @@ export interface ToolCallSink {
   record(entry: ToolCallRecord): Promise<void>;
 }
 export interface KnowledgeHit {
+  /** Pass to get_document to send the whole document as a file. */
+  documentId: string;
   citation: string;
   title: string;
   heading: string | null;
   content: string;
+}
+export interface DocumentSummary {
+  id: string;
+  title: string;
+  kind: string;
+  updatedAt: string;
+}
+export interface DocumentFile {
+  id: string;
+  title: string;
+  contentType: "text/markdown" | "text/plain";
+  body: string;
 }
 export interface AutomationSummary {
   key: string;
@@ -45,7 +59,36 @@ export interface ToolHubDeps {
     text: string,
   ): Promise<{ id: string; state: string; occurrences: number }>;
   approvedLessons(): Promise<string[]>;
+  /** Active owner documents, newest first. */
+  listDocuments(projectId: string | null): Promise<DocumentSummary[]>;
+  /** One owner document, or null when it is not the owner's. */
+  getDocument(id: string): Promise<DocumentFile | null>;
   audit: ToolCallSink;
+}
+
+/** A tool-level refusal whose code is safe to show the agent. */
+export class ToolError extends Error {
+  constructor(public code: "not_found" | "document_too_large") {
+    super(code);
+  }
+}
+
+/** Larger documents are refused rather than sent as a truncated file. */
+export const MAX_DOCUMENT_CHARS = 200_000;
+
+/** A safe attachment name: letters/digits only, so no path can be formed. */
+export function documentFilename(
+  title: string,
+  contentType: DocumentFile["contentType"],
+): string {
+  const base =
+    title
+      .normalize("NFC")
+      .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+      .replace(/-{2,}/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 80) || "document";
+  return `${base}.${contentType === "text/markdown" ? "md" : "txt"}`;
 }
 
 const MAX_RESULT_CHARS = 12000;
@@ -73,7 +116,12 @@ function asText(value: unknown): ToolResult {
 async function run(
   deps: ToolHubDeps,
   tool: string,
-  fn: () => Promise<{ result: unknown; approvalRef?: string }>,
+  fn: () => Promise<{
+    result: unknown;
+    approvalRef?: string;
+    /** Extra raw text blocks returned verbatim after the JSON result. */
+    attachments?: string[];
+  }>,
 ): Promise<ToolResult> {
   const started = performance.now();
   const finish = async (
@@ -92,12 +140,20 @@ async function run(
     }
   };
   try {
-    const { result, approvalRef } = await fn();
+    const { result, approvalRef, attachments = [] } = await fn();
     await finish({ outcome: "ok", approvalRef });
-    return asText(result);
+    const json = asText(result);
+    return {
+      content: [
+        ...json.content,
+        ...attachments.map((text) => ({ type: "text" as const, text })),
+      ],
+    };
   } catch (error) {
     const errorCode =
-      error instanceof IntegrationError ? error.code : "unexpected";
+      error instanceof IntegrationError || error instanceof ToolError
+        ? error.code
+        : "unexpected";
     await finish({ outcome: "error", errorCode });
     return { ...asText({ error: errorCode }), isError: true };
   }
@@ -208,6 +264,49 @@ export function buildToolHubServer(deps: ToolHubDeps): McpServer {
       run(deps, "list_lessons", async () => ({
         result: await deps.approvedLessons(),
       })),
+  );
+
+  server.registerTool(
+    "list_documents",
+    {
+      title: "List owner documents",
+      description:
+        "The owner's active knowledge documents (id, title, kind, last update), newest first, at most 100. Use an id with get_document. Read-only.",
+      inputSchema: z.object({ projectId: z.uuid().optional() }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ projectId }) =>
+      run(deps, "list_documents", async () => ({
+        result: await deps.listDocuments(projectId ?? null),
+      })),
+  );
+
+  server.registerTool(
+    "get_document",
+    {
+      title: "Get a document as a file",
+      description:
+        "One whole owner document for sending as a file attachment. The first block is JSON metadata (filename, mimeType, bytes); the second block is the exact file content - save it unchanged under that filename. Read-only.",
+      inputSchema: z.object({ id: z.uuid() }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ id }) =>
+      run(deps, "get_document", async () => {
+        const doc = await deps.getDocument(id);
+        if (!doc) throw new ToolError("not_found");
+        if (doc.body.length > MAX_DOCUMENT_CHARS)
+          throw new ToolError("document_too_large");
+        return {
+          result: {
+            id: doc.id,
+            title: doc.title,
+            filename: documentFilename(doc.title, doc.contentType),
+            mimeType: doc.contentType,
+            bytes: Buffer.byteLength(doc.body, "utf8"),
+          },
+          attachments: [doc.body],
+        };
+      }),
   );
 
   server.registerTool(

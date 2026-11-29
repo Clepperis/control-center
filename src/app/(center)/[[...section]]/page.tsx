@@ -12,6 +12,7 @@ import { TaskBoard } from "@/components/task-board";
 import { fromRun } from "@/domain/task-view";
 import { setupStatus, getStore } from "@/server/runtime";
 import { usageStatistics } from "@/server/observability/stats";
+import { nexosBudget, nexosBudgetConfig } from "@/server/observability/budget";
 import { logEvent } from "@/server/observability/log";
 import { UsageStatisticsView } from "@/components/statistics";
 import { LessonsWorkspace } from "@/components/lessons";
@@ -30,6 +31,17 @@ import {
   Knowledge,
   Settings,
 } from "@/components/secondary-pages";
+async function liveBudget() {
+  try {
+    return await nexosBudget(getStore().db, nexosBudgetConfig(process.env));
+  } catch (error) {
+    // Invalid config or missing migration is shown as unavailable, never as 0 €.
+    logEvent("budget.unavailable", {
+      reason: error instanceof Error ? error.name : "unexpected",
+    });
+    return null;
+  }
+}
 async function liveStatistics() {
   try {
     return await usageStatistics(getStore().db, 30);
@@ -59,10 +71,12 @@ export default async function Page({
     const usage = await usageSnapshotState(
       process.env.USAGE_SNAPSHOT_FILE || resolve(".local/usage/snapshot.json"),
     );
+    const live = process.env.DATA_MODE === "live";
     return (
       <UsageStatisticsView
         now={usage.now}
-        stats={process.env.DATA_MODE === "live" ? await liveStatistics() : null}
+        stats={live ? await liveStatistics() : null}
+        budget={live ? await liveBudget() : null}
         snapshot={usage.snapshot}
       />
     );

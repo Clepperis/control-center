@@ -17,7 +17,7 @@ import {
   ChartBar,
   Lightbulb,
   CaretDown,
-  Info,
+  DotsThree,
 } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { createContext, useContext, useState, type ReactNode } from "react";
@@ -25,32 +25,93 @@ import { PasswordLogout } from "./password-login";
 
 const WorkspaceMode = createContext<"demo" | "live" | null>(null);
 
-export const navigation = [
-  { href: "/", label: "Apžvalga", icon: SquaresFour },
+type NavItem = {
+  href: string;
+  label: string;
+  /** Short label for the phone tab bar. */
+  short?: string;
+  icon: typeof SquaresFour;
+};
+/** The five places used every day. */
+export const primaryNavigation: NavItem[] = [
+  { href: "/", label: "Šiandien", icon: SquaresFour },
   { href: "/chat", label: "Pokalbis", icon: ChatCircle },
-  { href: "/projects", label: "Projektai ir užduotys", icon: Stack },
-  { href: "/agents", label: "Agentai", icon: Robot },
-  { href: "/automations", label: "Automatizacijos", icon: Lightning },
+  { href: "/projects", label: "Darbai", icon: Stack },
+  {
+    href: "/automations",
+    label: "Automatizacijos",
+    short: "Automat.",
+    icon: Lightning,
+  },
   { href: "/knowledge", label: "Žinios", icon: BookOpen },
-  { href: "/improve", label: "Tobulinti sistemą", icon: Wrench },
-  { href: "/statistics", label: "Statistika", icon: ChartBar },
+];
+/** Less frequent pages, folded under "Daugiau". */
+export const moreNavigation: NavItem[] = [
+  { href: "/agents", label: "Agentai", icon: Robot },
   { href: "/lessons", label: "Pamokos", icon: Lightbulb },
+  { href: "/statistics", label: "Statistika", icon: ChartBar },
+  { href: "/improve", label: "Tobulinti sistemą", icon: Wrench },
   { href: "/settings", label: "Nustatymai ir ryšiai", icon: SlidersHorizontal },
 ];
-function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+export const navigation = [...primaryNavigation, ...moreNavigation];
+
+function NavLink({
+  item: { href, label, icon: Icon },
+  onNavigate,
+}: {
+  item: NavItem;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={pathname === href ? "page" : undefined}
+      className="nav-item"
+    >
+      <Icon size={16} />
+      <span>{label}</span>
+    </Link>
+  );
+}
+function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const inMore = moreNavigation.some((i) => i.href === pathname);
+  return (
     <nav aria-label="Pagrindinis meniu" className="workspace-nav">
-      {navigation.map(({ href, label, icon: Icon }, i) => (
+      {primaryNavigation.map((item) => (
+        <NavLink key={item.href} item={item} onNavigate={onNavigate} />
+      ))}
+      <details className="nav-more" open={inMore || undefined}>
+        <summary className="nav-item">
+          <DotsThree size={16} />
+          <span>Daugiau</span>
+          <CaretDown size={10} className="nav-more-caret" />
+        </summary>
+        <div className="workspace-nav">
+          {moreNavigation.map((item) => (
+            <NavLink key={item.href} item={item} onNavigate={onNavigate} />
+          ))}
+        </div>
+      </details>
+    </nav>
+  );
+}
+/** Phone and tablet: the five main places stay one tap away. */
+function TabBar() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Greita navigacija" className="tab-bar">
+      {primaryNavigation.map(({ href, label, short, icon: Icon }) => (
         <Link
           key={href}
           href={href}
-          onClick={onNavigate}
           aria-current={pathname === href ? "page" : undefined}
-          className={`nav-item ${i === 6 ? "nav-secondary" : ""}`}
+          className="tab-bar-item"
         >
-          <Icon size={16} />
-          <span>{label}</span>
+          <Icon size={20} weight={pathname === href ? "fill" : "regular"} />
+          <span>{short ?? label}</span>
         </Link>
       ))}
     </nav>
@@ -83,9 +144,7 @@ export function Shell({
         </a>
         <aside className="sidebar">
           <Brand />
-          <div className="sidebar-label">
-            Darbo erdvė <CaretDown size={10} />
-          </div>
+          <div className="sidebar-label">Darbo erdvė</div>
           <Navigation />
           <div className="sidebar-footer">
             <span className="owner-avatar">S</span>
@@ -117,6 +176,7 @@ export function Shell({
             </span>
           </footer>
         </div>
+        <TabBar />
       </div>
     </WorkspaceMode.Provider>
   );
@@ -167,13 +227,11 @@ export function WorkspaceHeader({
         <span className="workspace-symbol">
           <Command size={14} />
         </span>
-        <h1>{title}</h1>
-        <details className="page-info">
-          <summary aria-label="Apie šį puslapį">
-            <Info size={15} />
-          </summary>
-          <p>{description}</p>
-        </details>
+        <div className="min-w-0">
+          <h1>{title}</h1>
+          {/* Always visible: one plain sentence on what this page is for. */}
+          <p className="page-intro">{description}</p>
+        </div>
       </div>
       <div className="header-tools">
         <Link href="/settings" className="text-link text-xs">

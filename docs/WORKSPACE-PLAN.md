@@ -26,7 +26,7 @@ naudingas rezultatas yra LJA partnerių paieškos ciklas.
   reminders, schedules. No improvisation.
 - **Paperclip** (Hostinger): the coding team (boss, dev, dev-codex, reviewer).
   Delivers PRs only; never merges.
-- **Hermes + Telegram** (Oracle): the owner's phone channel, using the same
+- **Hermes + Slack, Telegram as backup** (Oracle): the owner's phone channel, using the same
   Tool Hub.
 - **External systems**: CRM, Gmail, GitHub hold the real data.
 
@@ -34,7 +34,7 @@ naudingas rezultatas yra LJA partnerių paieškos ciklas.
 
 | Who            | Responsibility                                                                                                                              |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Owner          | Decisions and approvals, accounts and keys (CRM, Gmail, Telegram bot, DuckDNS), event details, final testing, merging PRs                   |
+| Owner          | Decisions and approvals, accounts and keys (CRM, Gmail, Slack app and Telegram bot, DuckDNS), event details, final testing, merging PRs     |
 | Claude         | Architecture, Tool Hub, new Control Center features, n8n workflow drafts, tests and security, review of every PR (Paperclip team and Codex) |
 | Codex          | Oracle deployment (Phase 6 scope), syncing the owner's main checkout                                                                        |
 | Paperclip team | Smaller coding tasks as PRs once Hostinger fixes Paperclip                                                                                  |
@@ -54,7 +54,7 @@ features.
 | 2   | LJA partner loop: search → CRM check → score → email drafts → owner approval → Gmail → CRM record → reminders                       | Claude (n8n drafts), owner publishes | CRM and Gmail access, email template | ~1–1.5 weeks |
 | 3   | Pool routing: Codex Pro / Claude / nexos with limit tracking and a "nexos X EUR of 30 EUR" meter                                    | Claude                               | —                                    | 2–3 days     |
 | 4   | Oracle deployment: HTTPS and password login so the phone and Hermes can reach Control Center                                        | Codex, Claude reviews                | DuckDNS account, approvals           | ~1 week      |
-| 5   | Phone: Hermes on Oracle + Tool Hub + Telegram (approval buttons, morning summaries)                                                 | Claude                               | Telegram bot                         | 2–3 days     |
+| 5   | Phone: Hermes on Oracle + Tool Hub + Slack, Telegram backup ([runbook](HERMES-GATEWAY.md))                                          | Claude                               | Slack app, Telegram bot              | 2–3 days     |
 | 6   | Coding from Control Center: task in chat → Codex or Claude Code → PR → review                                                       | Paperclip team or Claude             | —                                    | ~1 week      |
 | 7   | Learning: lessons from owner edits, rejections and failures (owner approves), repeated lessons become skills, 👍/👎 improve routing | Claude                               | Approve lessons                      | ~1 week      |
 | 8   | Venew and design scenarios: market reviews, decks, design prototypes                                                                | Everyone                             | Ideas and priorities                 | Ongoing      |

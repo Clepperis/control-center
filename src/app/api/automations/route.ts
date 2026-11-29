@@ -7,6 +7,12 @@ const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("sync") }).strict(),
   z
     .object({
+      action: z.literal("flow"),
+      workflowId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+    })
+    .strict(),
+  z
+    .object({
       action: z.literal("propose"),
       requestId: z.uuid(),
       proposal: automationProposalSchema,
@@ -24,6 +30,7 @@ export async function POST(request: Request) {
   return api(async (owner) => {
     const b = action.parse(await readJson(request)),
       s = getAutomationService();
+    if (b.action === "flow") return s.flow(owner, b.workflowId);
     return b.action === "sync"
       ? s.syncCatalog(owner)
       : s.propose(

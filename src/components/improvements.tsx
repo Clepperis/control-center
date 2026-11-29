@@ -129,7 +129,7 @@ export function ImprovementWorkspace({ live }: { live: boolean }) {
       <PageHeading
         eyebrow="Tobulinti sistemą"
         title="Tobulinti sistemą"
-        description="Atskiras platformos inžinieriaus pokalbis. Aptarkite, ištirkite ir peržiūrėkite tikslų pakeitimą. Įgyvendinimas, integravimas ir diegimas turi atskiras ribas."
+        description="Pasiūlymai pagerinti patį Control Center. Niekas nekeičiama be jūsų leidimo."
         action={
           live ? (
             <button
