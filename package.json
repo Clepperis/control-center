@@ -31,7 +31,8 @@
     "build:runtime": "node scripts/build-runtime.mjs",
     "build:release": "node scripts/build-release.mjs",
     "owner:password": "tsx --env-file=.env.local scripts/owner-password.ts",
-    "format:check": "prettier --check src scripts tests docs README.md db/README.md"
+    "format:check": "prettier --check src scripts tests docs README.md db/README.md",
+    "pc-agent": "tsx scripts/pc-agent.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

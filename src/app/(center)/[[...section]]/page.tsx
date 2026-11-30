@@ -16,6 +16,7 @@ import { nexosBudget, nexosBudgetConfig } from "@/server/observability/budget";
 import { logEvent } from "@/server/observability/log";
 import { UsageStatisticsView } from "@/components/statistics";
 import { LessonsWorkspace } from "@/components/lessons";
+import { ComputerWorkspace } from "@/components/computer";
 import { AutomationWorkspace } from "@/components/automations";
 import { ImprovementWorkspace } from "@/components/improvements";
 import {
@@ -123,6 +124,8 @@ export default async function Page({
       return <Settings data={data} authMode={session.mode} />;
     case "lessons":
       return <LessonsWorkspace live={data.mode === "live"} />;
+    case "computer":
+      return <ComputerWorkspace live={data.mode === "live"} />;
     default:
       notFound();
   }

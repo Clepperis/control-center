@@ -18,6 +18,7 @@ import {
   Lightbulb,
   CaretDown,
   DotsThree,
+  Desktop,
 } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { createContext, useContext, useState, type ReactNode } from "react";
@@ -47,6 +48,7 @@ export const primaryNavigation: NavItem[] = [
 ];
 /** Less frequent pages, folded under "Daugiau". */
 export const moreNavigation: NavItem[] = [
+  { href: "/computer", label: "Kompiuteris", icon: Desktop },
   { href: "/agents", label: "Agentai", icon: Robot },
   { href: "/lessons", label: "Pamokos", icon: Lightbulb },
   { href: "/statistics", label: "Statistika", icon: ChartBar },

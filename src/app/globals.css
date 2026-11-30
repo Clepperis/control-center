@@ -3069,3 +3069,71 @@ textarea.input {
 .budget-exceeded > span {
   background: var(--danger);
 }
+
+/* Computer: AI assistant on the owner's PC and a direct terminal. */
+.pc-workspace {
+  display: grid;
+  gap: 20px;
+  max-width: 880px;
+}
+.pc-section {
+  display: grid;
+  gap: 10px;
+}
+.pc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pc-card.status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.status-dot-ok {
+  background: var(--success);
+}
+.pc-log {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pc-item > .panel,
+.panel.pc-item {
+  display: grid;
+  gap: 8px;
+}
+.pc-user .pc-text {
+  justify-self: end;
+  max-width: 85%;
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-2, rgba(127, 127, 127, 0.12));
+}
+.pc-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pc-form {
+  display: grid;
+  gap: 8px;
+}
+.pc-mono,
+.pc-output {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.pc-output {
+  max-height: 320px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

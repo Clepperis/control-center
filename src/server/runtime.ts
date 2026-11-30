@@ -24,6 +24,9 @@ import { usageStatistics } from "./observability/stats";
 import type { ToolHubDeps } from "./toolhub/server";
 import { DatabaseToolCallSink } from "./toolhub/audit";
 import { LessonService } from "./learning/service";
+import { PcStore } from "./pc/store";
+import { PcAssistant, type ToolModel } from "./pc/assistant";
+import { NexosToolModel } from "@/integrations/nexos-tools";
 const globalDb = globalThis as typeof globalThis & {
   controlCenterDb?: Database;
 };
@@ -77,6 +80,28 @@ export function getService() {
     getKnowledgeService(),
     getLessonService(),
   );
+}
+export function getPcStore() {
+  return new PcStore(getStore().db);
+}
+/** The computer assistant; without a model config every step fails visibly. */
+export function getPcAssistant() {
+  const store = getPcStore();
+  let model: ToolModel = {
+    async step() {
+      throw new IntegrationError("configuration");
+    },
+  };
+  try {
+    model = new NexosToolModel(
+      gatewayConfig(process.env),
+      fetch,
+      new DatabaseUsageSink(store.db),
+    );
+  } catch {
+    /* Unavailable is an explicit state, not a fallback provider. */
+  }
+  return new PcAssistant(store, model);
 }
 export function getLessonService() {
   return new LessonService(getStore().db);
