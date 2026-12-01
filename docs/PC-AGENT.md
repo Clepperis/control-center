@@ -57,7 +57,13 @@ cd "C:\Users\<you>\Documents\ChatGPT\AI Control Center"
 npm run pc-agent
 ```
 
-The page shows the PC as online within a minute. Stopping the agent (Ctrl+C)
+nginx strips `Authorization` from every request except the exact
+`location = /api/pc/agent` block in `ops/nginx/control-center.conf`. A server
+whose nginx config predates that block answers the agent with 401 even when
+the token matches; add the block, run `nginx -t` and reload.
+
+The agent prints `Prisijungta` once connected, and the page shows the PC as
+online within a minute. Stopping the agent (Ctrl+C)
 immediately cuts Control Center off from the PC. Removing `PC_AGENT_TOKEN` on
 the server disables the endpoint.
 
