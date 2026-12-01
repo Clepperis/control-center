@@ -1,6 +1,6 @@
 # Phase 6 release candidate
 
-Updated 2026-11-28 for CI run 44918111480 on `codex/phase-6-owner-auth-deployment`.
+Updated 2026-11-29 for CI run 46301553623 on `codex/phase-6-owner-auth-deployment`.
 The owner approvals below are prepared for review. Fill deployment-specific values
 in protected operator storage. Use placeholders in GitHub and enter credentials
 only in the owner's terminal or secret store.
@@ -10,38 +10,44 @@ only in the owner's terminal or secret store.
 | Item                            | Value                                                                        |
 | ------------------------------- | ---------------------------------------------------------------------------- |
 | Source branch                   | `codex/phase-6-owner-auth-deployment`                                        |
-| Source commit                   | `66b45a6dd3d57a2b00286f61efc6e478db56d4a0`                                   |
+| Source commit                   | `9d2f653dcc4fd3853a0dcea79c000549b6e1c930`                                   |
 | Target platform                 | Linux ARM64, Node 24.22.2                                                    |
-| Tar filename                    | `control-center-66b45a6dd3d57a2b00286f61efc6e478db56d4a0-linux-arm64.tar.gz` |
-| Tar size                        | 176,861,506 bytes                                                            |
-| Tar SHA-256                     | `e086e21a79ee556cf57e8d880a9fcac276fe2189b003abf9517196af6cb5b455`           |
-| Embedded `release.json` SHA-256 | `588a40fdd736264814158a4bb874276c7d2dab6ade253dade70e0c9cb5b187c9`           |
+| Tar filename                    | `control-center-9d2f653dcc4fd3853a0dcea79c000549b6e1c930-linux-arm64.tar.gz` |
+| Tar size                        | 184,577,182 bytes                                                            |
+| Tar SHA-256                     | `3bbf064bd0de0afca5bbca1b27edef77f04aa4c9727ca7b93a81c3da91ba7aee`           |
+| Embedded `release.json` SHA-256 | `ef7d3dbecd947ee5cf7578b4b0e07dd366e5851a289a9bcb7829ff6b9b6e92e6`           |
 
-The source commit merges [PR #20](https://github.com/Clepperis/control-center/pull/20)
-on top of `29eaa9e`. The commit range changes only six files under `docs/`.
-GitHub Actions built and ran that payload on native Linux ARM64. The checks covered
+The source includes the per-role live model setting, Nexos budget, Hermes runbook,
+Tool Hub document tools, automation canvas, navigation and task board from
+PRs #23–#29. The nine migration files are identical to the prior candidate.
+GitHub Actions built and ran the new payload on native Linux ARM64. The checks covered
 password login, persistence, worker restart, PostgreSQL runtime-role boundaries,
 and real PostgreSQL dump and isolated restore with local rclone encryption.
-The downloaded tar and embedded manifest hashes matched the CI receipt. All nine
-SQL files and the shipped deploy, backup and roles files matched the manifest
-and source bytes. The artifact binds the source commit above. Re-review any new
-payload, SQL or ops changes. GitHub Actions uses seven-day retention for the artifact.
-The download is available until 2026-12-05 at 19:16:03 UTC. Keep a verified
-private copy before then, or review and record the hashes of a fresh CI build
-before approving it.
-[CI run](https://github.com/Clepperis/control-center/actions/runs/44918111480) ·
-[ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44918111480/job/141087296548) ·
-[Artifact download](https://github.com/Clepperis/control-center/actions/runs/44918111480/artifacts/15277810901)
+The downloaded ZIP matched the GitHub artifact digest. The tar and embedded
+manifest hashes matched the CI receipt. All nine SQL files, the shipped
+operator files and the npm manifests matched the manifest and source bytes.
+Re-review any new payload, SQL or ops changes. GitHub Actions uses seven-day
+retention for the artifact. The download expires on 2026-12-06 at 19:36:08 UTC
+(21:36:08 in Vilnius). Keep a verified private copy before then, or review and
+record the hashes of a fresh CI build before approving it.
+[CI run](https://github.com/Clepperis/control-center/actions/runs/46301553623) ·
+[ARM64 job](https://github.com/Clepperis/control-center/actions/runs/46301553623/job/141467372765) ·
+[Artifact download](https://github.com/Clepperis/control-center/actions/runs/46301553623/artifacts/15325763585)
 
 `review.liveModelEnabled` is a per-role object, `{ "web": boolean, "worker":
 boolean }`. The validator requires each role's reviewed env file to contain
 exactly `LIVE_MODEL_ENABLED=true` or `false` as recorded for that role,
 including the files for any previous release named in the review. The owner's
-decision is web `true` and worker `false`, which matches the running release. Delegation, n8n execution
-and the coding executor still require the literal string `false`. Preserve the
-existing Nexos key, model, token and timeout bounds in the web configuration.
-Leave `TOOL_HUB_TOKEN` unset and keep auth credentials out of the worker.
-[Activation fix](https://github.com/Clepperis/control-center/pull/21)
+decision is web `true` and worker `false`. Delegation, n8n execution and the
+coding executor still require the literal string `false`. Preserve the existing
+Nexos key, model, token and timeout bounds in the web configuration. The owner
+generates `TOOL_HUB_TOKEN` privately in the operator terminal and sets it in the
+candidate's protected `web.env` before hashing that file. The worker env does
+not carry this token or web auth credentials. The optional web settings
+`NEXOS_MONTHLY_BUDGET_EUR` and `NEXOS_BUDGET_RESET_DAY` default to `30` and `1`.
+Set any chosen overrides before hashing. Connect Hermes after activation under
+its separate [approval package E](HERMES-GATEWAY.md#approval-package-e-enable-the-phone-channels).
+[Per-role validator](https://github.com/Clepperis/control-center/pull/23)
 
 ## Ordered migration manifest
 
@@ -87,9 +93,12 @@ installation. If the active release has six migrations, reserve a contiguous
 window with B and settle D before opening the migration window.
 
 1. Read the live ledger using the private migration service. Compare
-   the ordered output against the table and save it privately. The expected
-   pending rows are the three bold entries. Stop for a missing prefix, a
-   changed checksum, unexpected SQL, or any disagreement with the reviewed
+   the ordered output against the table and save it privately. Complete the
+   separately approved production backup and Windows recovery rehearsal and
+   package D first. Package A still needs a fresh backup and restore proof
+   for the activation window. The expected pending rows are the three bold
+   entries. Stop for a missing prefix, a changed checksum, unexpected SQL,
+   or any disagreement with the reviewed
    pending list. Verify the candidate tar and release manifest as in B.
    Repeat the ledger read after quiescence and before executing SQL.
 
@@ -193,7 +202,9 @@ D's rollback gate before taking the application offline.
    directory following the [private worksheet](PHASE-6-RELEASE-REVIEW.md), and
    verify the staged payload against its manifest before using its bundled Node
    or operator tools.
-2. Hash the actual bytes of `/etc/machine-id`, the candidate and previous
+2. Set the owner-generated `TOOL_HUB_TOKEN` and any chosen Nexos budget
+   overrides in the protected candidate `web.env`. Hash the actual bytes of
+   `/etc/machine-id`, the candidate and previous
    protected env pairs and `/etc/control-center/network-plan.json` using
    `sha256sum`. Privately record `<TARGET_MACHINE_SHA256>`,
    `<WEB_ENV_SHA256>`, `<WORKER_ENV_SHA256>`, `<NETWORK_PLAN_SHA256>`
@@ -222,9 +233,9 @@ D's rollback gate before taking the application offline.
    ```json
    {
      "version": 1,
-     "commit": "66b45a6dd3d57a2b00286f61efc6e478db56d4a0",
-     "artifactSha256": "e086e21a79ee556cf57e8d880a9fcac276fe2189b003abf9517196af6cb5b455",
-     "manifestSha256": "588a40fdd736264814158a4bb874276c7d2dab6ade253dade70e0c9cb5b187c9",
+     "commit": "9d2f653dcc4fd3853a0dcea79c000549b6e1c930",
+     "artifactSha256": "3bbf064bd0de0afca5bbca1b27edef77f04aa4c9727ca7b93a81c3da91ba7aee",
+     "manifestSha256": "ef7d3dbecd947ee5cf7578b4b0e07dd366e5851a289a9bcb7829ff6b9b6e92e6",
      "targetMachineSha256": "<TARGET_MACHINE_SHA256>",
      "hostname": "<APP_HOSTNAME>",
      "port": 3210,
@@ -282,7 +293,7 @@ D's rollback gate before taking the application offline.
      },
      "previous": {
        "commit": "788a27783c7547ac34e8c4e684ce528ff35cba45",
-       "manifestSha256": "958a5ad22aff0dbaeea85647b9ebedb926fa486d742394dc352cab75de4b754b",
+       "manifestSha256": "4475807d76f2bd41d22ecced702573893937f56e416e653d895966b0466ec637",
        "configSha256": {
          "web": "<PREVIOUS_WEB_ENV_SHA256>",
          "worker": "<PREVIOUS_WORKER_ENV_SHA256>"
@@ -430,18 +441,21 @@ services.
    a process-only switch after SQL, select a retained release with the exact
    nine-migration ledger and a verified password boundary. The proposed target
    for the compatibility rehearsal is `788a27783c7547ac34e8c4e684ce528ff35cba45`
-   with tar SHA-256
-   `685d75a98e669c8cc9ab3bcb6f91e1f0681f6dc238d2d2b10c6cd4a388b19285` and manifest
-   SHA-256 `958a5ad22aff0dbaeea85647b9ebedb926fa486d742394dc352cab75de4b754b`.
+   with a 176,857,819-byte tar, SHA-256
+   `470b7f880bbb7db234adff7cf62619f965fcec807f6c38f0dcbf0929487e396b`, and manifest
+   SHA-256 `4475807d76f2bd41d22ecced702573893937f56e416e653d895966b0466ec637`.
    Its downloaded manifest has the identical nine entries and native CI passed
    password login and runtime-role checks. Record and verify its protected
    env digests privately. Rehearse both releases against a restored, isolated
-   nine-migration copy before approving a host switch.
+   nine-migration copy before approving a host switch. If the live ledger still
+   has six migrations, run D's compatibility rehearsal in isolation before
+   A+B. Starting either nine-migration release against that live ledger would
+   fail schema verification.
    Verify schema with `dist/migrate.mjs --check`, matching execution flags,
    owner login, anonymous denial and the matching worker heartbeat. There is
    currently no host-verified compatible target.
-   [Prior ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44901565159/job/136838375212) ·
-   [Prior artifact](https://github.com/Clepperis/control-center/actions/runs/44901565159/artifacts/14706137958)
+   [Prior ARM64 job](https://github.com/Clepperis/control-center/actions/runs/44901565159/job/141107451334) ·
+   [Prior artifact](https://github.com/Clepperis/control-center/actions/runs/44901565159/artifacts/15279817769)
 2. For an approved compatible host drill, freeze writes and record current
    units and readiness. Stop the active pair. Verify both are inactive before
    starting the exact approved previous pair.
@@ -487,6 +501,9 @@ disposable DB and files available for diagnosis.
 
 ## Dependency audit
 
+On 2026-11-29, `npm audit` and `npm audit --omit=dev` both reported zero
+vulnerabilities on the lockfile from `9d2f653`.
+
 On 2026-11-21, both `npm audit` and `npm audit --omit=dev` reported zero
 vulnerabilities (exit 0) on the unchanged candidate lockfile. It resolves
 picomatch 4.0.7 and 2.3.2. GitHub withdrew GHSA-fc5q-39xc-vjpf on 2026-11-18
@@ -497,10 +514,10 @@ dependency PR was opened. The earlier audit counts are historical.
 
 ## Status
 
-| Category       | Evidence                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Requested      | Updated release candidate and four separate owner approval packages in [draft PR #20](https://github.com/Clepperis/control-center/pull/20).                                                                                                                                                                                                                                                       |
-| Implemented    | Candidate points to the post-#20 source. The artifact, manifest, SQL checksums and live-chat review decision are pinned above.                                                                                                                                                                                                                                                                    |
-| Tested locally | Verified tar/manifest/source identity, nine SQL checksums, packaged ops parity and the prior artifact's hashes and nine-entry schema. Passed 13 deployment/password tests, both audit commands and documentation checks. The [November 18 rehearsal](INTEGRATION-VALIDATION.md#2026-11-18-local-release-package-revalidation) provides earlier PostgreSQL upgrade and encrypted restore evidence. |
-| CI-verified    | [Exact source run](https://github.com/Clepperis/control-center/actions/runs/44918111480) passed Linux validation, native ARM64 build/execution, real PostgreSQL runtime checks and encrypted isolated restore.                                                                                                                                                                                    |
-| Not done       | A–D require owner approval and execution. Host inventory, private hashes, compatible rollback, live Nexos, off-host Drive recovery, and post-activation observations remain unverified.                                                                                                                                                                                                           |
+| Category       | Evidence                                                                                                                                                                                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requested      | Refresh the candidate after PRs #23–#29 and record the owner's per-role model and Tool Hub decisions.                                                                                                                                                                       |
+| Implemented    | The rebuilt ARM64 payload is pinned to `9d2f653`, together with its artifact and manifest hashes.                                                                                                                                                                           |
+| Tested locally | Matched the ZIP digest, tar and manifest hashes, and the shipped migrations, operator files and npm manifests to source. The [November 18 rehearsal](INTEGRATION-VALIDATION.md#2026-11-18-local-release-package-revalidation) provides earlier PostgreSQL upgrade evidence. |
+| CI-verified    | [Exact source run](https://github.com/Clepperis/control-center/actions/runs/46301553623) passed Linux validation, native ARM64 execution, native PostgreSQL role checks and synthetic encrypted restore.                                                                    |
+| Pending        | The separate production backup window, D, A+B and E require their own approvals. The current target inventory, protected env hashes, production restore, compatible rollback and post-activation checks require fresh evidence.                                             |
