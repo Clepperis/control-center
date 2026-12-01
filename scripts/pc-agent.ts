@@ -89,10 +89,13 @@ async function main() {
   };
   say(`PC agentas prisijungia prie ${config.url}. Sustabdyti: Ctrl+C.`);
   let backoff = 1000;
+  let connected = false;
   for (;;) {
     try {
       const { job } = pollReply.parse(await call(config, { op: "poll", info }));
       backoff = 1000;
+      if (!connected) say("Prisijungta. Laukiu užduočių.");
+      connected = true;
       if (!job) continue;
       // Inputs may hold private text; the console shows only the kind.
       say(`→ ${job.kind} (${job.id.slice(0, 8)})`);
@@ -107,6 +110,7 @@ async function main() {
       await call(config, { op: "result", jobId: job.id, result });
       say(`  ${result.ok ? "OK" : "KLAIDA"}`);
     } catch (error) {
+      connected = false;
       say(`Ryšio klaida: ${error instanceof Error ? error.message : error}`);
       await new Promise((r) => setTimeout(r, backoff));
       backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
