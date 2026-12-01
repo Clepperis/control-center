@@ -19,6 +19,7 @@ Copy `.env.example` to `.env.local` once. Never overwrite existing secrets. All 
 | `NEXOS_MODEL`                                       | Exact model catalog ID/name; no default fallback                                               |
 | `NEXOS_MODEL_FAST` / `_STANDARD` / `_STRONG`        | Optional tier models for chat / knowledge / Platform Engineer; empty uses `NEXOS_MODEL`        |
 | `TOOL_HUB_TOKEN`                                    | Bearer token (32+ chars) for agents calling the `/api/mcp` Tool Hub; empty disables it         |
+| `PC_AGENT_TOKEN`                                    | Bearer token (32+ chars) for the owner's PC agent at `/api/pc/agent`; empty disables it        |
 | `NEXOS_MAX_COMPLETION_TOKENS`                       | 64–4096; default 1200; not a monetary ceiling                                                  |
 | `NEXOS_TIMEOUT_MS`                                  | 1000–60000; default 30000 per request                                                          |
 | `NEXOS_MONTHLY_BUDGET_EUR`                          | Monthly nexos limit shown on Statistics, 0.01–10000 €; default 30; warns at 80 %, never blocks |
